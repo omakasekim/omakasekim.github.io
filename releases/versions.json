@@ -88,14 +88,14 @@
       "gumroad_checkout_url": "https://7497950237241.gumroad.com/"
     },
     "rea": {
-      "name": "REA 7.1 - Reverse Engineer Anything (build of morluto/rea, MIT)",
+      "name": "REA by omakasekim",
       "latest_version": "7.1.0",
       "major_version": 7,
       "release_date": "2026-11-21",
       "price": "$49.99",
       "polar_checkout_url": "https://7497950237241.gumroad.com/l/hyyezm",
       "download_url": "https://omakasekim.github.io/releases/rea-v7.0.3.tar.gz",
-      "changelog": "Build of morluto/rea (MIT, (c) morluto): native RISC-V decoding and pseudo-C, offline evidence-ledger verification, AArch64 and PLT fixes.",
+      "changelog": "Native RISC-V decoding and pseudo-C, offline evidence-ledger verification, AArch64 and PLT fixes.",
       "min_license_version": "7.0.0",
       "gumroad_checkout_url": "https://7497950237241.gumroad.com/l/hyyezm"
     },
