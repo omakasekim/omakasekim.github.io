@@ -1,29 +1,29 @@
 {
   "$schema": "https://omakasekim.github.io/schemas/release-manifest.v1.json",
-  "updated_at": "2026-11-09T05:00:00Z",
+  "updated_at": "2026-12-02T00:00:00Z",
   "organization_id": "9ebf8af0-a566-4fa7-8869-07fff0b13c7a",
   "products": {
     "sentinel-kit": {
       "name": "Sentinel Kit",
-      "latest_version": "1.0.2",
+      "latest_version": "1.5.0",
       "major_version": 1,
-      "release_date": "2026-11-08",
+      "release_date": "2026-11-28",
       "price": "$39.99",
       "polar_checkout_url": "https://7497950237241.gumroad.com/l/cnogyy",
       "download_url": "https://omakasekim.github.io/releases/sentinel-kit-v1.0.2.tar.gz",
-      "changelog": "High-assurance AST pruner, secret scrubber, and Polar.sh + Ed25519 licensing guard.",
+      "changelog": "Streaming redactor no longer leaks PII across chunk cuts (output now equals single-pass redaction), linear-time detection, bounded CI matrix expansion.",
       "min_license_version": "1.0.0",
       "gumroad_checkout_url": "https://7497950237241.gumroad.com/l/cnogyy"
     },
     "hexane": {
       "name": "Hexane / Carbonation",
-      "latest_version": "1.0.0",
-      "major_version": 1,
-      "release_date": "2026-11-08",
+      "latest_version": "0.6.0",
+      "major_version": 0,
+      "release_date": "2026-11-28",
       "price": "$24.99",
       "polar_checkout_url": "https://7497950237241.gumroad.com/l/cvjce",
       "download_url": "https://omakasekim.github.io/releases/hexane-v1.0.0.tar.gz",
-      "changelog": "High-performance Carbon language toolchain & distributed 4-tier telemetry engine.",
+      "changelog": "zk-HyperVM and VMP lowering fixed for %, shifts, not/~ and and/or; trace verification now replays the program; UB-free C runner; backend differential tests.",
       "min_license_version": "1.0.0",
       "gumroad_checkout_url": "https://7497950237241.gumroad.com/l/cvjce"
     },
@@ -65,13 +65,13 @@
     },
     "rusty-chain-kit": {
       "name": "Rusty Chain Kit",
-      "latest_version": "0.1.1",
+      "latest_version": "0.5.0",
       "major_version": 0,
-      "release_date": "2026-11-08",
+      "release_date": "2026-11-28",
       "price": "$59.99",
       "polar_checkout_url": "https://7497950237241.gumroad.com/l/znvck",
       "download_url": "https://omakasekim.github.io/releases/rusty-chain-kit-v0.1.1.tar.gz",
-      "changelog": "Unified Ethereum command center: dynamic fuzzing, invariant verification, EVM decompilation, and MEV mempool simulator.",
+      "changelog": "Strict Merkle-Patricia proof verification checked against alloy-trie, inline-node proofs in geth and alloy forms, hostile-input tests.",
       "min_license_version": "0.1.0",
       "gumroad_checkout_url": "https://7497950237241.gumroad.com/l/znvck"
     },
@@ -88,14 +88,14 @@
       "gumroad_checkout_url": "https://7497950237241.gumroad.com/"
     },
     "rea": {
-      "name": "REA 7.0 - Reverse Engineer Anything",
-      "latest_version": "7.0.3",
+      "name": "REA 7.1 - Reverse Engineer Anything (build of morluto/rea, MIT)",
+      "latest_version": "7.1.0",
       "major_version": 7,
-      "release_date": "2026-11-08",
+      "release_date": "2026-11-21",
       "price": "$49.99",
       "polar_checkout_url": "https://7497950237241.gumroad.com/l/hyyezm",
       "download_url": "https://omakasekim.github.io/releases/rea-v7.0.3.tar.gz",
-      "changelog": "13-crate native Rust reverse-engineering platform, 302 MCP tools, multi-architecture disassembler & Pseudo-C decompiler.",
+      "changelog": "Build of morluto/rea (MIT, (c) morluto): native RISC-V decoding and pseudo-C, offline evidence-ledger verification, AArch64 and PLT fixes.",
       "min_license_version": "7.0.0",
       "gumroad_checkout_url": "https://7497950237241.gumroad.com/l/hyyezm"
     },
