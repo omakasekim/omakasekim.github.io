@@ -11,7 +11,6 @@
   <!-- Gumroad Official Embedded Checkout SDK -->
   <script src="https://gumroad.com/js/gumroad.js"></script>
   <!-- PayPal SDK -->
-  <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=USD"></script>
   <style>
     :root {
       --bg: #06080d;
@@ -716,9 +715,6 @@ header {
           <a href="https://7497950237241.gumroad.com/" target="_blank" class="btn-gumroad-checkout" style="white-space:nowrap;">
             Buy Security Bundle via Gumroad &rarr;
           </a>
-          <button class="btn-paypal-checkout" onclick="openCheckout('security-bundle', 'Aether Complete Security Suite', 349.99)">
-            Or Checkout with PayPal
-          </button>
         </div>
       </div>
     </div>
@@ -742,9 +738,6 @@ header {
             <a href="https://7497950237241.gumroad.com/l/vgmjtb" target="_blank" class="btn-gumroad-checkout" style="text-align:center; text-decoration:none; font-weight:700; justify-content:center;">
               Purchase Pro License ($9.99) &rarr;
             </a>
-            <button class="btn-paypal-checkout" onclick="openCheckout('aether', 'Aether Sovereign Desktop Pro', 9.99)" style="text-align:center; justify-content:center;">
-              Or Checkout with PayPal
-            </button>
           </div>
         </div>
       </div>
@@ -882,9 +875,6 @@ Quadrilingual Clinical Lexicon        Cath PCI: Femoral, Balloon, Stent    100% 
           <a href="https://7497950237241.gumroad.com/l/bqlvjw" target="_blank" class="btn-gumroad-checkout" style="background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%); color: #0b1f1d; font-weight: 700;">
             Purchase Jadeite Pro License ($28.99) &rarr;
           </a>
-          <button class="btn-paypal-checkout" onclick="openCheckout('jadeite-license', 'Jadeite — Commercial Pro License', 28.99)">
-            Or Checkout with PayPal
-          </button>
         </div>
       </div>
     </section>
@@ -920,7 +910,7 @@ Monorepo Diff Impact                  Postgres AST Lock Hazards            Offli
 Wilson Flake Dampening                Blocking Lock Modes (Exclusive)      Zero-Backtracking DFA
 Skip 58% Runner Minutes               Zero-Downtime Safe Rewrites          > 95 MB/s Wasm Kernel</div>
 
-      <h3 style="font-size: 1.15rem; color: #f8fafc; margin: 24px 0 12px;">Included Toolchain Packages (v1.4.0)</h3>
+      <h3 style="font-size: 1.15rem; color: #f8fafc; margin: 24px 0 12px;">Included Toolchain Packages (v1.5.0)</h3>
       <ul style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.75; padding-left: 20px; margin-bottom: 20px;">
         <li><strong style="color: #f1f5f9;">01-matrix-pruner:</strong> Monorepo diff impact pruner &amp; superseded-run canceller. Damps flaky test noise with Wilson score bounds and emits native GitHub Actions <code>strategy.matrix</code> JSON and Markdown job summaries.</li>
         <li><strong style="color: #f1f5f9;">02-drift-sentinel:</strong> Pre-flight PostgreSQL 11–17 migration checker for Prisma, Alembic, and Flyway. Catches table rewrites, <code>VACUUM FULL</code>/<code>CLUSTER</code>, inline <code>UNIQUE</code>/<code>PRIMARY KEY</code> locks, unsafe <code>SET NOT NULL</code>, and breaking renames with SARIF 2.1.0 and multi-phase zero-downtime remediation plans.</li>
@@ -936,7 +926,7 @@ Skip 58% Runner Minutes               Zero-Downtime Safe Rewrites          > 95 
         <div class="sandbox-header">
           <div class="sandbox-title">
             <span>⚡ Live Testbed: Sentinel Kit Multi-Tool Engine</span>
-            <span class="sandbox-badge">sentinel-kit 1.4.0</span>
+            <span class="sandbox-badge">sentinel-kit 1.5.0</span>
           </div>
           <div style="font-size: 0.78rem; color: var(--text-dim); font-family: var(--mono);">Runs the shipped obfuscated 02-drift-sentinel, 06-local-redactor &amp; 01-matrix-pruner bundles locally in your browser. Zero network calls.</div>
         </div>
@@ -975,15 +965,12 @@ Skip 58% Runner Minutes               Zero-Downtime Safe Rewrites          > 95 
 
       <div class="cta-row">
         <div style="font-size: 0.84rem; color: var(--text-dim); font-family: var(--mono);">
-          Artifact: <code style="color: #38bdf8;">sentinel-kit-v1.4.0.tar.gz</code> &bull; SHA-256 Verified
+          Artifact: <code style="color: #38bdf8;">sentinel-kit-v1.5.0.tar.gz</code> &bull; SHA-256 Verified
         </div>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <a href="https://7497950237241.gumroad.com/l/cnogyy" target="_blank" class="btn-gumroad-checkout">
             Purchase Sentinel Kit License ($39.99) &rarr;
           </a>
-          <button class="btn-paypal-checkout" onclick="openCheckout('sentinel-kit', 'Sentinel Kit', 39.99)">
-            Or Checkout with PayPal
-          </button>
         </div>
       </div>
     </section>
@@ -1028,7 +1015,7 @@ Skip 58% Runner Minutes               Zero-Downtime Safe Rewrites          > 95 
         <div class="sandbox-header">
           <div class="sandbox-title">
             <span>⚡ Interactive Testbed: SemIR Optimizer, C99 Transpiler, VMP Re-Virt, zk-HyperVM &amp; SARIF</span>
-            <span class="sandbox-badge">Hexane 0.5.0 compiled to WebAssembly</span>
+            <span class="sandbox-badge">Hexane 0.6.0 compiled to WebAssembly</span>
           </div>
           <div style="font-size: 0.78rem; color: var(--text-dim); font-family: var(--mono);">Pure-Rust wasm32 &bull; 4 live modes</div>
         </div>
@@ -1049,22 +1036,19 @@ Skip 58% Runner Minutes               Zero-Downtime Safe Rewrites          > 95 
         <textarea id="hexane-input" class="sandbox-editor" placeholder="Enter Carbon source code..."></textarea>
         <button class="btn-run-sandbox" id="hexane-run-btn" onclick="runHexaneSandbox()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          Run Hexane 0.5.0 WebAssembly Engine
+          Run Hexane 0.6.0 WebAssembly Engine
         </button>
-        <div id="hexane-output" class="sandbox-output">[HEXANE] Ready. Pick a mode and Carbon sample above, then run Hexane 0.5.0 (loads WebAssembly on first run).</div>
+        <div id="hexane-output" class="sandbox-output">[HEXANE] Ready. Pick a mode and Carbon sample above, then run Hexane 0.6.0 (loads WebAssembly on first run).</div>
       </div>
 
       <div class="cta-row">
         <div style="font-size: 0.84rem; color: var(--text-dim); font-family: var(--mono);">
-          Artifact: <code style="color: #38bdf8;">hexane-toolchain-v0.5.0.tar.gz</code> &bull; Native x86_64 / ARM64
+          Artifact: <code style="color: #38bdf8;">hexane-toolchain-v0.6.0.tar.gz</code> &bull; Native x86_64 / ARM64
         </div>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <a href="https://7497950237241.gumroad.com/l/cvjce" target="_blank" class="btn-gumroad-checkout">
             Purchase Hexane License ($24.99) &rarr;
           </a>
-          <button class="btn-paypal-checkout" onclick="openCheckout('hexane', 'Hexane / Carbonation', 24.99)">
-            Or Checkout with PayPal
-          </button>
         </div>
       </div>
     </section>
@@ -1134,9 +1118,6 @@ Layer 6-7: rea desktop (eframe / WGPU interactive call graph), rea-cli, rea-web 
           <a href="https://7497950237241.gumroad.com/l/hyyezm" target="_blank" class="btn-gumroad-checkout">
             Purchase REA 7.1.0 Commercial License &rarr;
           </a>
-          <button class="btn-paypal-checkout" onclick="openCheckout('rea', 'REA 7.1.0 Commercial License', 49.99)">
-            Or Checkout with PayPal
-          </button>
         </div>
       </div>
     </section>
@@ -1210,9 +1191,6 @@ Protected Binary (VMProtect 3.x / Themida)
           <a href="https://7497950237241.gumroad.com/l/bndufv" target="_blank" class="btn-gumroad-checkout">
             Purchase VMP_DEVIRT License ($99.99) &rarr;
           </a>
-          <button class="btn-paypal-checkout" onclick="openCheckout('vmp-devirt', 'VMP_DEVIRT', 99.99)">
-            Or Checkout with PayPal
-          </button>
         </div>
       </div>
     </section>
@@ -1288,9 +1266,6 @@ VM Exit / Entry Event (VMCS Guest RIP / Extended Page Tables)
           <a href="https://7497950237241.gumroad.com/l/dlanpu" target="_blank" class="btn-gumroad-checkout">
             Purchase zk-HyperVM License ($149.99) &rarr;
           </a>
-          <button class="btn-paypal-checkout" onclick="openCheckout('zk-hypervm', 'zk-HyperVM', 149.99)">
-            Or Checkout with PayPal
-          </button>
         </div>
       </div>
     </section>
@@ -1347,9 +1322,6 @@ VM Exit / Entry Event (VMCS Guest RIP / Extended Page Tables)
           <a href="https://7497950237241.gumroad.com/l/llpvi" target="_blank" class="btn-gumroad-checkout">
             Purchase MedCrypto License ($69.99) &rarr;
           </a>
-          <button class="btn-paypal-checkout" onclick="openCheckout('medcrypto', 'MedCrypto Suite', 69.99)">
-            Or Checkout with PayPal
-          </button>
         </div>
       </div>
     </section>
@@ -1371,7 +1343,7 @@ VM Exit / Entry Event (VMCS Guest RIP / Extended Page Tables)
       </div>
 
       <p style="color: var(--text); font-size: 0.95rem; line-height: 1.7; margin-bottom: 16px;">
-        An all-in-one developer command center and unified Ethereum toolchain (<code>v0.4.0</code>). Provides a high-performance native Rust CLI (<code>para</code> / <code>rusty-chain-kit</code>) and interactive web GUI uniting real <code>solc --standard-json</code> differential benchmarking, MPT proof verification, EIP-7702 / ERC-4337 codecs, Cancun EVM bytecode security &amp; ERC standard fingerprinting, storage bin-packing &amp; ERC-7201 slot calculation, revert autopsies, stateful invariant fuzzing, and reactor-grade multi-hop taint flow graphs.
+        An all-in-one developer command center and unified Ethereum toolchain (<code>v0.5.0</code>). Provides a high-performance native Rust CLI (<code>para</code> / <code>rusty-chain-kit</code>) and interactive web GUI uniting real <code>solc --standard-json</code> differential benchmarking, MPT proof verification, EIP-7702 / ERC-4337 codecs, Cancun EVM bytecode security &amp; ERC standard fingerprinting, storage bin-packing &amp; ERC-7201 slot calculation, revert autopsies, stateful invariant fuzzing, and reactor-grade multi-hop taint flow graphs.
       </p>
 
       <!-- INTERACTIVE LIVE WASM TESTBED -->
@@ -1379,7 +1351,7 @@ VM Exit / Entry Event (VMCS Guest RIP / Extended Page Tables)
         <div class="sandbox-header">
           <div class="sandbox-title">
             <span>⚡ Live Testbed: EVM Bytecode, Storage &amp; Revert Autopsy Engine</span>
-            <span class="sandbox-badge">rusty-chain-kit 0.4.0 WASM</span>
+            <span class="sandbox-badge">rusty-chain-kit 0.5.0 WASM</span>
           </div>
           <div style="font-size: 0.78rem; color: var(--text-dim); font-family: var(--mono);">Real rusty-chain-kit Rust modules (bytecode.rs + evmole 0.10.1, storage.rs, trace.rs) compiled to WebAssembly. Zero private source exposed.</div>
         </div>
@@ -1416,15 +1388,12 @@ VM Exit / Entry Event (VMCS Guest RIP / Extended Page Tables)
 
       <div class="cta-row">
         <div style="font-size: 0.84rem; color: var(--text-dim); font-family: var(--mono);">
-          Artifact: <code style="color: #38bdf8;">rusty-chain-kit-v0.4.0.tar.gz</code> &bull; SHA-256 Verified
+          Artifact: <code style="color: #38bdf8;">rusty-chain-kit-v0.5.0.tar.gz</code> &bull; SHA-256 Verified
         </div>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <a href="https://7497950237241.gumroad.com/l/znvck" target="_blank" class="btn-gumroad-checkout">
             Purchase Rusty Chain Kit License ($59.99) &rarr;
           </a>
-          <button class="btn-paypal-checkout" onclick="openCheckout('rusty-chain-kit', 'Rusty Chain Kit', 59.99)">
-            Or Checkout with PayPal
-          </button>
         </div>
       </div>
     </section>
@@ -1440,7 +1409,7 @@ VM Exit / Entry Event (VMCS Guest RIP / Extended Page Tables)
   <script>
     // --- PRESET TEST VECTORS & SANDBOX LOGIC ---
 
-    // 1. Sentinel Kit (v1.4.0 Multi-Tool Engine: 02-drift-sentinel, 06-local-redactor, 01-matrix-pruner)
+    // 1. Sentinel Kit (v1.5.0 Multi-Tool Engine: 02-drift-sentinel, 06-local-redactor, 01-matrix-pruner)
     let sentinelMode = 'drift';
     const sentinelPresets = {
       lock: "ALTER TABLE users ADD COLUMN phone_number VARCHAR(32) NOT NULL;",
@@ -1542,7 +1511,7 @@ VM Exit / Entry Event (VMCS Guest RIP / Extended Page Tables)
           const counts = Object.entries(result.categoryCounts || {}).map(([k, v]) => k + '=' + v).join(', ') || 'none';
           const sarifCount = sarif && sarif.runs && sarif.runs[0] ? sarif.runs[0].results.length : 0;
           const lines = [
-            '06-local-redactor 1.4.0 · Packs: [' + packs.join(', ') + '] · Total redactions: ' + result.totalRedactions + ' (' + counts + ') · Zero-plaintext SARIF results: ' + sarifCount,
+            '06-local-redactor 1.5.0 · Packs: [' + packs.join(', ') + '] · Total redactions: ' + result.totalRedactions + ' (' + counts + ') · Zero-plaintext SARIF results: ' + sarifCount,
             '',
             '--- Redacted Output ---',
             result.redactedText,
@@ -1557,7 +1526,7 @@ VM Exit / Entry Event (VMCS Guest RIP / Extended Page Tables)
         const changedFiles = raw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
         const { plan, ghaMatrix } = sentinelEngine.prune(changedFiles, sentinelDemoMatrix, sentinelDemoPackages);
         const lines = [
-          '01-matrix-pruner 1.4.0 · Change mode: ' + plan.changeMode + ' · Selected: ' + plan.summary.selectedCount + '/' + plan.summary.totalCells + ' cells (pruned ' + (plan.summary.pruneRatio * 100).toFixed(1) + '%)',
+          '01-matrix-pruner 1.5.0 · Change mode: ' + plan.changeMode + ' · Selected: ' + plan.summary.selectedCount + '/' + plan.summary.totalCells + ' cells (pruned ' + (plan.summary.pruneRatio * 100).toFixed(1) + '%)',
           'Runner minutes saved: ' + plan.summary.savedMinutes.toFixed(1) + ' min · Estimated compute saved: $' + plan.summary.savedCostUsd.toFixed(4) + ' · Anchor: ' + (plan.anchorCellId || 'none'),
           'Touched packages: ' + (plan.impact.directlyTouchedPackages.join(', ') || 'none') + ' · Transitive: ' + (plan.impact.transitivelyImpactedPackages.join(', ') || 'none'),
           '',
@@ -1573,7 +1542,7 @@ VM Exit / Entry Event (VMCS Guest RIP / Extended Page Tables)
       }
     }
 
-    // 2. Hexane 0.5.0
+    // 2. Hexane 0.6.0
     const hexanePresets = {
       opt_demo: {
         mode: 'compile',
@@ -1637,7 +1606,7 @@ VM Exit / Entry Event (VMCS Guest RIP / Extended Page Tables)
         out.textContent = "[ERROR] Input empty. Please select a preset Carbon code sample above.";
         return;
       }
-      out.textContent = "[HEXANE] Loading Hexane 0.5.0 WebAssembly module...";
+      out.textContent = "[HEXANE] Loading Hexane 0.6.0 WebAssembly module...";
       try {
         const mod = await loadHexaneWasm();
         if (hexaneMode === 'revirt_zk') {
@@ -2016,7 +1985,7 @@ VM Exit / Entry Event (VMCS Guest RIP / Extended Page Tables)
       }
     }
 
-    // 7. Rusty Chain Kit (v0.4.0 WASM Multi-Tool Workbench)
+    // 7. Rusty Chain Kit (v0.5.0 WASM Multi-Tool Workbench)
     let chainMode = 'bytecode';
     const chainPresets = {
       token: '0x608060405234801561000f575f80fd5b5060043610610060575f3560e01c8063095ea7b31461006457806318160ddd1461008c57806323b872dd146100a357806370a08231146100b6578063a9059cbb146100d5578063dd62ed3e146100e8575b5f80fd5b61007761007236600461024f565b610112565b60405190151581526020015b60405180910390f35b61009560025481565b604051908152602001610083565b6100776100b1366004610277565b61013f565b6100956100c43660046102b1565b5f6020819052908152604090205481565b6100776100e336600461024f565b6101da565b6100956100f63660046102d1565b600160209081525f928352604080842090915290825290205481565b335f9081526001602081815260408084206001600160a01b03871685529091529091208290555b92915050565b6001600160a01b0383165f908152600160209081526040808320338452909152812080548391908390610173908490610316565b90915550506001600160a01b0384165f908152602081905260408120805484929061019f908490610316565b90915550506001600160a01b0383165f90815260208190526040812080548492906101cb908490610329565b90915550600195945050505050565b335f908152602081905260408120805483919083906101fa908490610316565b90915550506001600160a01b0383165f9081526020819052604081208054849290610226908490610329565b909155506001949350505050565b80356001600160a01b038116811461024a575f80fd5b919050565b5f8060408385031215610260575f80fd5b61026983610234565b946020939093013593505050565b5f805f60608486031215610289575f80fd5b61029284610234565b92506102a060208501610234565b929592945050506040919091013590565b5f602082840312156102c1575f80fd5b6102ca82610234565b9392505050565b5f80604083850312156102e2575f80fd5b6102eb83610234565b91506102f960208401610234565b90509250929050565b634e487b7160e01b5f52601160045260245ffd5b8181038181111561013957610139610302565b808201808211156101395761013961030256',
