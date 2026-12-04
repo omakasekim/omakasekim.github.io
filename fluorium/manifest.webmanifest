@@ -1,0 +1,15 @@
+{
+  "name": "Fluorite",
+  "short_name": "Fluorite",
+  "description": "A learning suite for ten subjects: textbooks, worked solutions, 3D molecules, reaction mechanisms and simulations. Works offline once opened.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#05080f",
+  "theme_color": "#05080f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
