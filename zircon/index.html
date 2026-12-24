@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self';">
+  <title>Zircon: Freestanding RISC-V RV32I Micro-Emulator & Stepper</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .reg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px;
+    }
+    .reg-cell {
+      background: #090d13;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 6px 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .reg-name { color: var(--dim); }
+    .reg-val { color: var(--accent); font-weight: 700; }
+    .reg-changed { background: rgba(63, 185, 80, 0.15); border-color: var(--good); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <span class="header-badge">LIVE WEBASSEMBLY WORKBENCH</span>
+      <h1>Zircon RV32IM Micro-Emulator</h1>
+      <p>A reversible RISC-V RV32IM stepper with a 5-stage pipeline timing model, assembler and disassembler, compiled into a 26 KB WebAssembly module with no imports. Write assembly below, step forward and back, and watch load-use stalls, branch flushes and forwarding.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <label>Execution Controls & Presets</label>
+        <div id="wasm-status" class="status-pill">Loading WebAssembly...</div>
+      </div>
+      <div class="row">
+        <button id="btn-step" data-call="stepForward">Step Forward &rarr;</button>
+        <button id="btn-step-back" class="btn-outline" data-call="stepBack">&larr; Step Back</button>
+        <button id="btn-run" class="btn-outline" data-call="toggleRun">Auto Run</button>
+        <button id="btn-reset" class="btn-outline" data-call="resetCPU">Reset CPU</button>
+      </div>
+
+      <div class="presets">
+        <span class="preset-chip" data-call="loadProgram" data-args='["fib"]'>Fibonacci (a0 = 55)</span>
+        <span class="preset-chip" data-call="loadProgram" data-args='["sum"]'>Sum 1..10 (a0 = 55)</span>
+        <span class="preset-chip" data-call="loadProgram" data-args='["mem"]'>Store / Load (load-use stall)</span>
+        <span class="preset-chip" data-call="loadProgram" data-args='["sort"]'>Bubble Sort + RV32M</span>
+      </div>
+
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="title">Program Counter (PC)</div>
+          <div class="value" id="val-pc">0x00000000</div>
+        </div>
+        <div class="metric-card">
+          <div class="title">Instructions Retired</div>
+          <div class="value" id="val-inst">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="title">Clock Cycles</div>
+          <div class="value" id="val-cycles">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="title">Binary Size (WASM)</div>
+          <div class="value" style="color: var(--accent);">26 KB</div>
+        </div>
+      </div>
+      <div class="metric-grid">
+        <div class="metric-card"><div class="title">Load-use Stalls</div><div class="value" id="val-stalls">0</div></div>
+        <div class="metric-card"><div class="title">Flush Cycles</div><div class="value" id="val-flush">0</div></div>
+        <div class="metric-card"><div class="title">Forwarded Operands</div><div class="value" id="val-fwd">0</div></div>
+        <div class="metric-card"><div class="title">Cycles per Instruction</div><div class="value" id="val-cpi">-</div></div>
+      </div>
+      <div style="margin-top: 12px; font-family: monospace; font-size: 13px;">
+        <div>Next: <span id="val-next">-</span></div>
+        <div>State: <span id="val-trap">-</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>RISC-V Integer Registers (x0 – x31)</label>
+      <div class="reg-grid" id="reg-grid"></div>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <label for="asm-src">RV32IM Assembly</label>
+        <button class="btn-outline" data-call="assembleSource">Assemble &amp; Load</button>
+      </div>
+      <textarea id="asm-src" spellcheck="false" rows="16" style="width: 100%; margin-top: 10px; font-family: monospace; font-size: 13px; background: #090d13; color: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 10px; box-sizing: border-box;"></textarea>
+      <div id="asm-status" style="font-family: monospace; font-size: 12px; margin-top: 6px;">-</div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

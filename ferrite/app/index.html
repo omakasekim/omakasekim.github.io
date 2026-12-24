@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ferrite</title>
+  <meta name="description" content="전국 도시철도 노선도와 길찾기. 웹 체험판의 전광판, 공항, 버스는 시연 데이터입니다.">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#06080E">
+  <style>
+    html, body, #app { margin: 0; width: 100%; height: 100%; background: #06080E; overflow: hidden; }
+    #app { position: fixed; inset: 0; }
+    #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; text-align: center; color: #B8C0CE;
+      font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="loading" role="status">불러오는 중</div>
+  <noscript><style>#loading { display: none; }</style><p style="color:#B8C0CE;padding:24px">이 앱은 JavaScript가 필요합니다. This app needs JavaScript.</p></noscript>
+  <div id="app"></div>
+  <script>
+    function failed() {
+      var note = document.getElementById('loading');
+      if (note) note.textContent = '불러오지 못했습니다. 연결을 확인하고 새로 고치거나 최신 브라우저로 열어 주세요. Could not load. Check the connection, or try a current browser.';
+    }
+    window.addEventListener('unhandledrejection', failed);
+    // Compose draws into a canvas inside a shadow root, which neither selectors nor observers of the page can see.
+    function drawn(root) {
+      if (root.querySelector('canvas')) return true;
+      return Array.prototype.some.call(root.querySelectorAll('*'), function (el) { return el.shadowRoot && drawn(el.shadowRoot); });
+    }
+    var waiting = setInterval(function () {
+      if (!drawn(document)) return;
+      clearInterval(waiting);
+      document.getElementById('loading').remove();
+    }, 100);
+  </script>
+  <script src="ferrite.js" onerror="failed()"></script>
+</body>
+</html>

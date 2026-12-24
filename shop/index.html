@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aether Commercial Software Store & Instant License Portal</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22 font-weight=%22bold%22 fill=%22%232563eb%22>A</text></svg>">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0d1117;
+  --panel: #161b22;
+  --panel-hover: #1f242c;
+  --line: #30363d;
+  --text: #e6edf3;
+  --dim: #8b949e;
+  --accent: #58a6ff;
+  --good: #3fb950;
+  --bad: #f85149;
+  --gold: #d29922;
+  --purple: #bc8cff;
+  --gumroad-pink: #ff90e8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+header {
+  padding: 36px 32px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.header-wrap {
+  max-width: 1140px;
+  margin: 0 auto;
+}
+h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+header p {
+  margin: 0;
+  color: var(--dim);
+  font-size: 15px;
+}
+.container {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 22px;
+  margin-bottom: 40px;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.2s ease;
+}
+.card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.card.featured {
+  border-color: #ff90e8;
+  box-shadow: 0 0 24px rgba(0, 98, 255, 0.18);
+}
+.card.elite {
+  border-color: var(--purple);
+  box-shadow: 0 0 24px rgba(188, 140, 255, 0.15);
+}
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: #1f6feb26;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.card-badge-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.card h2 {
+  margin: 10px 0 6px;
+  font-size: 19px;
+  font-weight: 600;
+}
+.card .desc {
+  color: var(--dim);
+  font-size: 13px;
+  margin-bottom: 20px;
+  flex-grow: 1;
+}
+.price-tag {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.price-sub {
+  font-size: 12px;
+  color: var(--dim);
+  margin-bottom: 16px;
+}
+.btn {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 10px 16px;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 6px;
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.15s, background-color 0.15s;
+}
+.btn-polar {
+  background: #ff90e8;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-polar:hover {
+  background: #0050d8;
+}
+.btn-success {
+  background: var(--good);
+  color: #04121f;
+}
+.section-title {
+  font-size: 18px;
+  margin: 36px 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.notice {
+  background: #1f6feb1a;
+  border-left: 3px solid #ff90e8;
+  padding: 14px 18px;
+  border-radius: 0 8px 8px 0;
+  margin: 20px 0 28px;
+  color: var(--text);
+  font-size: 13px;
+}
+input, select {
+  background: #0d1117;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font: inherit;
+}
+
+.btn-gumroad {
+  background: #ff90e8;
+  color: #000;
+  border: 1px solid #000;
+  font-weight: 700;
+  text-decoration: none;
+  display: block;
+  text-align: center;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: all 0.15s ease;
+}
+.btn-gumroad:hover {
+  background: #ff70e0;
+  transform: translateY(-1px);
+}
+.btn-paypal {
+  background: #0070ba;
+  color: #fff;
+  border: 1px solid #005ea6;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+  margin-top: 6px;
+  display: block;
+  text-align: center;
+}
+.btn-paypal:hover {
+  background: #005ea6;
+}
+</style>
+<!-- Gumroad Official Embedded Checkout SDK -->
+<script src="https://gumroad.com/js/gumroad.js"></script>
+</head>
+<body>
+
+<header style="padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel);">
+  <div style="max-width: 980px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+    <a href="../" style="font-size: 1.1rem; font-weight: 800; color: #f8fafc; text-decoration: none;">AETHER</a>
+    <div style="display: flex; gap: 20px; align-items: center; font-size: 14px;">
+      <a href="../#products" style="color: var(--dim); text-decoration: none;">Products</a>
+      <a href="../simulation/" style="color: var(--dim); text-decoration: none;">Simulation</a>
+      <a href="../#enterprise" style="color: var(--dim); text-decoration: none;">About Us</a>
+      <a href="./" style="background: var(--accent); color: #040d21; font-weight: 700; padding: 5px 14px; border-radius: 6px; text-decoration: none;">Store</a>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="notice">
+    <strong>Delivery:</strong> <strong>Gumroad</strong> delivers at once: your license key and download appear on screen and in your inbox. With <strong>PayPal</strong>, both are emailed to you after the payment arrives. All products include in-app major update alerts.
+  </div>
+
+  <div class="grid">
+
+    <!-- 0. Complete Security & Systems Bundle -->
+    <div class="card featured" style="grid-column: 1 / -1; background: linear-gradient(135deg, #0d1a2d 0%, #161b22 100%); border: 2px solid #58a6ff; box-shadow: 0 0 25px rgba(88, 166, 255, 0.2);">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
+        <div style="flex:1 1 460px;">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
+            <span class="badge" style="background:#58a6ff; color:#040d21; font-weight:800; white-space:nowrap;">ULTIMATE BUNDLE</span>
+            <span class="badge" style="background:#3fb95026; color:var(--good); white-space:nowrap;">All 7 Engines Included</span>
+            <span style="font-size:11px; color:var(--good); font-weight:600; white-space:nowrap;">Gumroad &bull; Instant Delivery</span>
+          </div>
+          <h2 style="font-size:24px; margin:4px 0 8px;">Aether Complete Security &amp; Developer Suite</h2>
+          <div class="desc" style="max-width:760px; font-size:14px; color:var(--text);">
+            All seven toolkits in one purchase: <strong>Sentinel Kit</strong>, <strong>Hexane Toolchain</strong>, <strong>REA 7.2</strong>, <strong>MedCrypto Suite</strong>, <strong>VMP_DEVIRT</strong>, <strong>zk-HyperVM</strong>, and <strong>Rusty Chain Kit</strong>. Every product comes with its own perpetual license for private and commercial work, for one person on all their computers.
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; min-width:240px;">
+          <div class="price-tag" style="color:#58a6ff;">$39.99</div>
+          <div class="price-sub" style="margin-bottom:12px;">7-in-1 Complete License &bull; Free Major Upgrades</div>
+          <a href="https://7497950237241.gumroad.com/l/xcnjz" target="_blank" class="btn btn-gumroad" style="width:100%; text-align:center; padding:12px 24px; font-size:15px; font-weight:700;">Buy Security Bundle via Gumroad &rarr;</a>
+          <button class="btn btn-paypal" onclick="openCheckout('security-bundle', 'Aether Complete Security Suite', 39.99)">Or Checkout with PayPal</button>
+        </div>
+      </div>
+    </div>
+
+    
+    <!-- Aether Sovereign Desktop Pro -->
+    <div class="card" style="border: 2px solid #38bdf8; background: linear-gradient(180deg, #0d1624 0%, #161b22 100%);">
+      <div class="card-badge-row">
+        <span class="badge" style="background:rgba(56,189,248,0.2); color:#38bdf8; border:1px solid rgba(56,189,248,0.4);">SOVEREIGN DESKTOP</span>
+        <span class="badge" style="background:#3fb95026; color:var(--good);">macOS Apple Silicon</span>
+      </div>
+      <h3 style="font-size:19px; margin:4px 0 6px; color:#f8fafc;">Aether Sovereign Desktop Pro</h3>
+      <div class="desc" style="font-size:13.5px; color:var(--text); margin-bottom:12px;">
+        One Mac app for office documents (Word, Excel, PowerPoint, PDF, Markdown, mind maps, HWP), a tabbed browser with a Tor switch, chat with local AI models (DeepSeek-R1 Distill 14B, Qwen), the encrypted file vault Fafnir and the anti-DPI proxy Sleipnir, which is not a VPN.
+      </div>
+      <div class="meta" style="margin-bottom:14px; font-size:12px; font-family:monospace; color:var(--dim);">
+        &bull; Package: aether v0.1.2 (macOS arm64)<br>
+        &bull; No account and no usage statistics<br>
+        &bull; Cloud AI is optional and needs your own API key
+      </div>
+      <div class="price-box" style="margin-top:auto; padding-top:14px; border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div class="price-tag" style="color:#38bdf8;">$3.99</div>
+          <div class="price-sub">Perpetual Desktop License</div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+        <a href="https://7497950237241.gumroad.com/l/vgmjtb" target="_blank" class="btn btn-gumroad" style="width:100%; text-align:center; padding:10px; font-weight:700; font-size:14px; text-decoration:none; display:block;">Purchase Pro License ($3.99) &rarr;</a>
+        <button class="btn btn-paypal" onclick="openCheckout('aether', 'Aether Sovereign Desktop Pro', 3.99)">Or Checkout with PayPal</button>
+        <a href="../products/#aether" class="btn" style="background:transparent; border:1px solid var(--line); color:var(--dim); text-align:center; text-decoration:none; font-size:12px; white-space:nowrap; padding:8px 12px; display:block;">
+          Interactive Sandbox &amp; Specs &rarr;
+        </a>
+      </div>
+    </div>
+
+    <!-- Jadeite (3D Surgical Anatomy & Clinical Simulation Board) -->
+    <div class="card featured" style="border-color: rgba(45, 212, 191, 0.45); box-shadow: 0 0 25px rgba(45, 212, 191, 0.08);">
+      <div>
+        <div class="card-badge-row">
+          <span class="badge" style="background:rgba(45, 212, 191, 0.15); color:#2dd4bf; border:1px solid rgba(45, 212, 191, 0.35);">3D Anatomy</span>
+          <span style="font-size:11px; color:var(--good); font-weight:600; white-space:nowrap;">Instant Delivery &bull; On-Device</span>
+        </div>
+        <h2 style="color:#2dd4bf;">Jadeite</h2>
+        <div class="desc">3D anatomy board for explaining operations and for teaching: 2,234 structures in 8 layers and 175 named surgeries on one reference body, with a simulated monitor. Not a medical device.</div>
+        <div class="meta" style="margin-top:10px; font-size:12px; font-family:monospace; color:var(--dim);">
+          &bull; 2,234 Anatomical Structures across 8 layers (BodyParts3D &amp; FMA)<br>
+          &bull; Speech (Whisper) and sketch recognition on the device<br>
+          &bull; Operating room with incisions, bleeding, clamps &amp; sutures<br>
+          &bull; Scope and catheter operations, such as a coronary stent
+        </div>
+      </div>
+      <div>
+        <div class="price-tag" style="color:#2dd4bf;">$8.99</div>
+        <div class="price-sub">One-time purchase &bull; Commercial Pro License &bull; Free Major Upgrades</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <a href="https://7497950237241.gumroad.com/l/bqlvjw" target="_blank" class="btn btn-gumroad" style="background:linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%); color:#0b1f1d; font-weight:700;">Buy Commercial Pro ($8.99) &rarr;</a>
+          <button class="btn btn-paypal" onclick="openCheckout('jadeite-license', 'Jadeite — Commercial Pro License', 8.99)">Or Checkout with PayPal</button>
+          <a href="../jadeite/" target="_blank" class="btn" style="background:transparent; border:1px solid rgba(45,212,191,0.4); color:#2dd4bf; text-align:center; text-decoration:none; font-size:12px; padding:8px 12px; display:block;">
+            Try Live Web App (Left Arm Tendon) &rarr;
+          </a>
+          <a href="../products/#jadeite" class="btn" style="background:transparent; border:1px solid var(--line); color:var(--dim); text-align:center; text-decoration:none; font-size:12px; padding:8px 12px; display:block;">
+            Interactive Testbed &amp; Specs &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. Sentinel Kit -->
+    <div class="card featured">
+      <div>
+        <div class="card-badge-row">
+          <span class="badge" style="background:#0062ff26; color:#58a6ff;">Flagship Release</span>
+          <span style="font-size:11px; color:var(--good); font-weight:600; white-space:nowrap;">Gumroad &bull; Instant Delivery</span>
+        </div>
+        <h2>Sentinel Kit</h2>
+        <div class="desc">High-assurance monorepo CI matrix pruner, schema drift detector, and automated PII scrubber.</div>
+      </div>
+      <div>
+        <div class="price-tag">$8.99</div>
+        <div class="price-sub">One-time purchase &bull; Perpetual License &bull; Free Major Upgrades</div>
+        <a href="https://7497950237241.gumroad.com/l/cnogyy" target="_blank" class="btn btn-gumroad">Buy with Gumroad ($8.99) &rarr;</a>
+        <button class="btn btn-paypal" onclick="openCheckout('sentinel-kit', 'Sentinel Kit', 8.99)">Or Checkout with PayPal</button>
+      </div>
+    </div>
+
+    <!-- 2. Hexane / Carbonation -->
+    <div class="card">
+      <div>
+        <div class="card-badge-row">
+          <span class="badge">Systems Language</span>
+          <span style="font-size:11px; color:var(--good); font-weight:600; white-space:nowrap;">Gumroad &bull; Instant Delivery</span>
+        </div>
+        <h2>Hexane / Carbonation</h2>
+        <div class="desc">High-performance Carbon language toolchain coupled with a 4-tier real-time distributed telemetry engine.</div>
+      </div>
+      <div>
+        <div class="price-tag">$8.99</div>
+        <div class="price-sub">One-time purchase &bull; Perpetual License &bull; Free Major Upgrades</div>
+        <a href="https://7497950237241.gumroad.com/l/cvjce" target="_blank" class="btn btn-gumroad">Buy with Gumroad ($8.99) &rarr;</a>
+        <button class="btn btn-paypal" onclick="openCheckout('hexane', 'Hexane / Carbonation', 8.99)">Or Checkout with PayPal</button>
+      </div>
+    </div>
+
+    <!-- 3. MedCrypto Suite -->
+    <div class="card">
+      <div>
+        <div class="card-badge-row">
+          <span class="badge" style="background:#2ea44f26; color:#3fb950;">Clinical Privacy</span>
+          <span style="font-size:11px; color:var(--good); font-weight:600; white-space:nowrap;">Gumroad &bull; Instant Delivery</span>
+        </div>
+        <h2>MedCrypto Suite</h2>
+        <div class="desc">Research software for joint statistics across hospitals on encrypted data. Not a medical device, not audited, and no guarantee of HIPAA or GDPR compliance. Important: do not use 0.7.0 or older with real data. They could replace some patient readings with fixed values, and shared decryption did not protect the key.</div>
+      </div>
+      <div>
+        <div class="price-tag">$8.99</div>
+        <div class="price-sub">One-time purchase &bull; Commercial License &bull; Free Major Upgrades</div>
+        <a href="https://7497950237241.gumroad.com/l/llpvi" target="_blank" class="btn btn-gumroad">Buy with Gumroad ($8.99) &rarr;</a>
+        <button class="btn btn-paypal" onclick="openCheckout('medcrypto', 'MedCrypto Suite', 8.99)">Or Checkout with PayPal</button>
+      </div>
+    </div>
+
+    <!-- 4. VMP_DEVIRT -->
+    <div class="card elite">
+      <div>
+        <div class="card-badge-row">
+          <span class="badge" style="background:#bc8cff26; color:var(--purple);">Reverse Engineering</span>
+          <span style="font-size:11px; color:var(--good); font-weight:600; white-space:nowrap;">Gumroad &bull; Instant Delivery</span>
+        </div>
+        <h2>VMP_DEVIRT</h2>
+        <div class="desc">Research toolkit for virtualized 64-bit code: lifts recorded VMProtect 3.x traces of small functions to LLVM IR, and recovers its own demo VM format as readable C with a proof report. No unpacking, no Themida.</div>
+      </div>
+      <div>
+        <div class="price-tag">$12.99</div>
+        <div class="price-sub">One-time purchase &bull; Perpetual License &bull; Free Major Upgrades</div>
+        <a href="https://7497950237241.gumroad.com/l/bndufv" target="_blank" class="btn btn-gumroad">Buy with Gumroad ($12.99) &rarr;</a>
+        <button class="btn btn-paypal" onclick="openCheckout('vmp-devirt', 'VMP_DEVIRT', 12.99)">Or Checkout with PayPal</button>
+      </div>
+    </div>
+
+    <!-- 5. zk-HyperVM -->
+    <div class="card elite">
+      <div>
+        <div class="card-badge-row">
+          <span class="badge" style="background:#d2992226; color:var(--gold);">Zero-Knowledge</span>
+          <span style="font-size:11px; color:var(--good); font-weight:600; white-space:nowrap;">Gumroad &bull; Instant Delivery</span>
+        </div>
+        <h2>zk-HyperVM</h2>
+        <div class="desc">Zero-knowledge proofs that an emulated virtual machine followed its rules step by step. A proof does not show which program ran, and says nothing about real processors.</div>
+      </div>
+      <div>
+        <div class="price-tag">$8.99</div>
+        <div class="price-sub">One-time purchase &bull; Perpetual License &bull; Free Major Upgrades</div>
+        <a href="https://7497950237241.gumroad.com/l/dlanpu" target="_blank" class="btn btn-gumroad">Buy with Gumroad ($8.99) &rarr;</a>
+        <button class="btn btn-paypal" onclick="openCheckout('zk-hypervm', 'zk-HyperVM', 8.99)">Or Checkout with PayPal</button>
+      </div>
+    </div>
+
+    <!-- 6. Rusty Chain Kit -->
+    <div class="card">
+      <div>
+        <div class="card-badge-row">
+          <span class="badge" style="background:#f0883e26; color:#f0883e;">Web3 Security</span>
+          <span style="font-size:11px; color:var(--good); font-weight:600; white-space:nowrap;">Gumroad &bull; Instant Delivery</span>
+        </div>
+        <h2>Rusty Chain Kit</h2>
+        <div class="desc">Ethereum developer toolkit: upgrade-safety checks, assertion proofs with solc and Z3, Foundry fuzz runs, state proofs, transaction traces and fund flow. Some commands need other installed tools.</div>
+      </div>
+      <div>
+        <div class="price-tag">$8.99</div>
+        <div class="price-sub">One-time purchase &bull; Perpetual License &bull; Free Major Upgrades</div>
+        <a href="https://7497950237241.gumroad.com/l/znvck" target="_blank" class="btn btn-gumroad">Buy with Gumroad ($8.99) &rarr;</a>
+        <button class="btn btn-paypal" onclick="openCheckout('rusty-chain-kit', 'Rusty Chain Kit', 8.99)">Or Checkout with PayPal</button>
+      </div>
+    </div>
+
+    <!-- 7. REA 7.2 (Reverse Engineer Anything) -->
+    <div class="card elite">
+      <div>
+        <div class="card-badge-row">
+          <span class="badge" style="background:#bc8cff26; color:var(--purple);">Reverse Engineering</span>
+          <span style="font-size:11px; color:var(--good); font-weight:600; white-space:nowrap;">Gumroad &bull; Instant Delivery</span>
+        </div>
+        <h2>REA 7.2</h2>
+        <div class="desc">13-crate native Rust reverse-engineering platform, 303 MCP tools, multi-architecture disassembler &amp; Pseudo-C decompiler.</div>
+      </div>
+      <div>
+        <div class="price-tag">$8.99</div>
+        <div class="price-sub">One-time purchase &bull; Desktop Workbench &bull; Wasm Edition &bull; 303 MCP Tools &bull; Free Major Upgrades</div>
+        <a href="https://7497950237241.gumroad.com/l/hyyezm" target="_blank" class="btn btn-gumroad">Buy with Gumroad &rarr;</a>
+        <button class="btn btn-paypal" onclick="openCheckout('rea', 'REA 7.2 - Reverse Engineer Anything', 8.99)">Or Checkout with PayPal</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Gumroad License Key Validation & Update Section -->
+  <h2 class="section-title">Gumroad License Key Verification &amp; Update Check</h2>
+  <div style="background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:20px;">
+    <p style="color:var(--dim); margin-top:0;">
+      Bought via Gumroad? Enter your <strong>Gumroad License Key</strong> to verify authenticity, active activations, and check for official software updates. <strong>Jadeite</strong> buyers also get the Pro key for the app here:
+    </p>
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
+      <select id="selectProduct" style="min-width:210px;">
+        <option value="bqlvjw" data-product-id="cuMfoiRiBpkaNQ7oEOMbBw==" data-slug="jadeite">Jadeite — 3D Surgical Anatomy</option>
+        <option value="vgmjtb" data-product-id="5G0B7P-aPtdADEw1s-DtAQ==" data-slug="aether">Aether Sovereign Desktop Pro</option>
+        <option value="cnogyy" data-product-id="EOQ026AhBcVdR_1up9SO9g==" data-slug="sentinel-kit">Sentinel Kit</option>
+        <option value="cvjce" data-product-id="iYb_D8hj5xrEZJJMTceQpg==" data-slug="hexane">Hexane / Carbonation</option>
+        <option value="llpvi" data-product-id="DOo7uXC57Gsr1WXcJ0hGsg==" data-slug="medcrypto">MedCrypto Suite</option>
+        <option value="bndufv" data-product-id="xLpc9wc6lhohgi0T4y3xsQ==" data-slug="vmp-devirt">VMP_DEVIRT</option>
+        <option value="dlanpu" data-product-id="N_J2LgAbjxCf2hdHNcmHUA==" data-slug="zk-hypervm">zk-HyperVM</option>
+        <option value="znvck" data-product-id="58yqmy2ZELJRDK58hrn9Eg==" data-slug="rusty-chain-kit">Rusty Chain Kit</option>
+        <option value="hyyezm" data-product-id="vEO9IQELVdsKL7FsTH6usw==" data-slug="rea">REA 7.2</option>
+      </select>
+      <input id="gumroadKeyInput" type="text" placeholder="Enter Gumroad License Key (e.g. XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX)" style="flex:2; min-width:260px;">
+      <button class="btn btn-gumroad" style="width:auto; padding:10px 20px; display:inline-flex; align-items:center;" onclick="validateGumroadKey()">Verify with Gumroad API</button>
+      <button class="btn btn-success" style="width:auto; padding:10px 20px;" onclick="checkVersion()">Check for Updates</button>
+    </div>
+    <div id="gumroadValidationResult" style="display:none; margin-top:16px;"></div>
+    <div id="updateResult" style="display:none; margin-top:16px;"></div>
+  </div>
+
+</div>
+
+<script>
+const JADEITE_KEY_SERVICE = 'https://jadeite-license.aetherx86.workers.dev/redeem';
+const JADEITE_KEY_STORAGE = 'jadeite_pro_license'; // the app in ../jadeite/ reads its key from here
+let jadeiteOrderKey = '';
+
+// Jadeite checks its keys offline, so it needs a signed Pro key instead of the Gumroad key.
+// The key service asks Gumroad whether the order is good and answers with that Pro key.
+async function getJadeiteProKey() {
+  const note = document.getElementById('jadeiteKeyNote');
+  const get = document.getElementById('jadeiteKeyGet');
+  const say = (text, bad) => { note.textContent = text; note.style.color = bad ? 'var(--bad)' : 'var(--dim)'; };
+  get.disabled = true;
+  say('Checking your order with Gumroad...', false);
+  let answer = null;
+  try {
+    const res = await fetch(JADEITE_KEY_SERVICE, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: jadeiteOrderKey })
+    });
+    answer = await res.json();
+  } catch (err) {
+    console.warn('Jadeite key service', err);
+  }
+  get.disabled = false;
+  if (!/^JDT[12]-[\w-]+\.[\w-]+$/.test(answer?.key ?? '')) {
+    say(answer?.error ? `No Pro key: ${answer.error}.` : 'The key service did not answer. Please try again later.', true);
+    return;
+  }
+  get.style.display = 'none';
+  document.getElementById('jadeiteKeyText').value = answer.key;
+  document.getElementById('jadeiteKeyOut').style.display = 'block';
+  say('Keep a copy of your Pro key. One order can be exchanged 5 times.', false);
+}
+
+async function copyJadeiteProKey(button) {
+  const text = document.getElementById('jadeiteKeyText');
+  try {
+    await navigator.clipboard.writeText(text.value);
+    button.textContent = 'Copied';
+  } catch (err) {
+    text.focus();
+    text.select();
+    button.textContent = 'Press Cmd+C or Ctrl+C';
+  }
+}
+
+function openJadeitePro() {
+  try {
+    localStorage.setItem(JADEITE_KEY_STORAGE, document.getElementById('jadeiteKeyText').value);
+  } catch (err) {
+    const note = document.getElementById('jadeiteKeyNote');
+    note.textContent = 'This browser does not allow saving the key. Copy it, open Jadeite, press Pro and paste it there.';
+    note.style.color = 'var(--bad)';
+    return;
+  }
+  window.open('../jadeite/', '_blank', 'noopener');
+}
+
+async function validateGumroadKey() {
+  const sel = document.getElementById('selectProduct');
+  const selectedOpt = sel.options[sel.selectedIndex];
+  const productSlug = selectedOpt.getAttribute('data-slug');
+  const key = document.getElementById('gumroadKeyInput').value.trim();
+  const resDiv = document.getElementById('gumroadValidationResult');
+  
+  if (!key) {
+    alert('Please enter your Gumroad license key.');
+    return;
+  }
+  
+  resDiv.style.display = 'block';
+  resDiv.innerHTML = '<span style="color:var(--dim);">Connecting to Gumroad API (POST /v2/licenses/verify)...</span>';
+
+  try {
+    const formData = new URLSearchParams();
+    formData.append('product_id', selectedOpt.getAttribute('data-product-id')); // Gumroad refuses valid keys without it
+    formData.append('license_key', key);
+    formData.append('increment_uses_count', 'false');
+
+    const res = await fetch('https://api.gumroad.com/v2/licenses/verify', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: formData
+    });
+
+    const data = await res.json();
+    if (res.ok && data.success) {
+      const p = data.purchase || {};
+      const uses = data.uses || 0;
+      const email = p.email ? p.email.replace(/(.{2})(.*)(@.*)/, '$1***$3') : 'Licensed Customer';
+      const createdDate = p.created_at ? new Date(p.created_at).toLocaleDateString() : 'Active';
+
+      // Query latest release manifest from versions.json
+      let releaseHtml = '';
+      try {
+        const vRes = await fetch('../releases/versions.json');
+        const vData = await vRes.json();
+        const meta = vData.products?.[productSlug];
+        if (meta) {
+          const downloadBtn = meta.download_url
+            ? `<a class="btn btn-success" style="width:auto; padding:8px 18px; font-size:13px; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:6px;" href="${meta.download_url}" download target="_blank">⬇ Download ${meta.name} v${meta.latest_version}</a>`
+            : productSlug === 'jadeite' ? '' : `<span style="font-size:12px; color:var(--dim);">Release binary distributed directly to licensed inbox.</span>`;
+          const webAppBtn = productSlug === 'jadeite'
+            ? `<a class="btn btn-gumroad" style="width:auto; padding:8px 18px; font-size:13px; font-weight:700; text-decoration:none;" href="../jadeite/" target="_blank">Launch 3D Web App &rarr;</a>`
+            : '';
+
+          releaseHtml = `
+            <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(63, 185, 80, 0.35);">
+              <h5 style="margin:0 0 6px; color:var(--text); font-size:14px;">Unlocked Latest Release: <strong>${meta.name} v${meta.latest_version}</strong> (${meta.release_date})</h5>
+              <p style="margin:4px 0 10px; font-size:12px; color:var(--dim);">${meta.changelog}</p>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                ${downloadBtn}
+                ${webAppBtn}
+              </div>
+            </div>
+          `;
+        }
+      } catch (e) {
+        console.warn('Could not load versions.json', e);
+      }
+
+      const proKeyHtml = productSlug === 'jadeite' ? `
+            <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(63, 185, 80, 0.35);">
+              <h5 style="margin:0 0 6px; color:var(--text); font-size:14px;">Your Pro key for the app</h5>
+              <p style="margin:4px 0 10px; font-size:12px; color:var(--dim);">Jadeite checks keys offline and does not take the Gumroad key itself. Exchange it here for your Pro key.</p>
+              <button id="jadeiteKeyGet" class="btn btn-success" style="width:auto; padding:8px 18px; font-size:13px; font-weight:700;" onclick="getJadeiteProKey()">Get my Pro key</button>
+              <div id="jadeiteKeyOut" style="display:none;">
+                <textarea id="jadeiteKeyText" readonly rows="4" aria-label="Jadeite Pro key" style="width:100%; box-sizing:border-box; background:#0d1117; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:8px 12px; font:12px monospace; resize:vertical;"></textarea>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+                  <button class="btn btn-success" style="width:auto; padding:8px 18px; font-size:13px; font-weight:700;" onclick="openJadeitePro()">Open Jadeite with Pro &rarr;</button>
+                  <button class="btn" style="width:auto; padding:8px 18px; font-size:13px; background:transparent; border:1px solid var(--line); color:var(--text);" onclick="copyJadeiteProKey(this)">Copy key</button>
+                </div>
+                <p style="margin:8px 0 0; font-size:12px; color:var(--dim);">On another device, open Jadeite, press <strong>Pro</strong> and paste this key there. It is yours alone, so please do not pass it on.</p>
+              </div>
+              <p id="jadeiteKeyNote" role="status" style="margin:8px 0 0; font-size:12px; color:var(--dim);"></p>
+            </div>` : '';
+      jadeiteOrderKey = productSlug === 'jadeite' ? key : '';
+
+      resDiv.innerHTML = `
+        <div style="background:#2ea44f1a; border-left:3px solid var(--good); padding:16px; border-radius:0 6px 6px 0;">
+          <h4 style="margin:0 0 6px; color:var(--good);">✔ Active Gumroad License Key Verified</h4>
+          <p style="margin:2px 0; font-size:13px; color:var(--text);">Product: <strong>${p.product_name || 'Aether Commercial Tool'}</strong></p>
+          <p style="margin:2px 0; font-size:12px; color:var(--dim);">Licensed To: <strong>${email}</strong> &bull; Issued: ${createdDate}</p>
+          <p style="margin:2px 0; font-size:12px; color:var(--dim);">Activations: <strong>${uses}</strong> / ${productSlug === 'jadeite' ? 5 : (p.variants || 'Unlimited Seat')}</p>
+          <p style="margin:2px 0; font-size:12px; color:var(--dim);">License Status: <strong style="color:var(--good);">${p.refunded ? 'REFUNDED' : (p.chargebacked ? 'CHARGEBACK' : 'ACTIVE &bull; IN GOOD STANDING')}</strong></p>
+          ${proKeyHtml}
+          ${releaseHtml}
+        </div>
+      `;
+    } else {
+      resDiv.innerHTML = `
+        <div style="background:#f851491a; border-left:3px solid var(--bad); padding:12px; border-radius:0 6px 6px 0;">
+          <span style="color:var(--bad); font-weight:600;">✖ Validation Rejected:</span> ${data.message || 'License key does not match this product or has expired.'}
+        </div>
+      `;
+    }
+  } catch (err) {
+    resDiv.innerHTML = `<span style="color:var(--bad);">Error connecting to Gumroad API: ${err.message}</span>`;
+  }
+}
+
+async function checkVersion() {
+  const sel = document.getElementById('selectProduct');
+  const selectedOpt = sel.options[sel.selectedIndex];
+  const productKey = selectedOpt.getAttribute('data-slug') || sel.value;
+  const resDiv = document.getElementById('updateResult');
+  resDiv.style.display = 'block';
+  resDiv.innerHTML = '<span style="color:var(--dim);">Checking versions registry...</span>';
+
+  try {
+    const res = await fetch('../releases/versions.json');
+    const data = await res.json();
+    const meta = data.products?.[productKey];
+
+    if (!meta) {
+      resDiv.innerHTML = `<span style="color:var(--bad);">${productKey} not found in versions registry.</span>`;
+      return;
+    }
+
+    resDiv.innerHTML = `
+      <div style="background:#1f6feb1a; border-left:3px solid var(--accent); padding:14px; border-radius:0 6px 6px 0;">
+        <h4 style="margin:0 0 6px; color:var(--accent);">Current Release: ${meta.name} v${meta.latest_version}</h4>
+        <p style="margin:4px 0; font-size:13px; color:var(--text);">${meta.changelog}</p>
+        <p style="margin:4px 0; font-size:12px; color:var(--dim);">Price: <strong>${meta.price || '$8.99'}</strong> &bull; Released: ${meta.release_date}</p>
+        <div style="margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <a class="btn btn-gumroad" style="width:auto; padding:6px 16px; font-size:13px;" href="${meta.gumroad_checkout_url || meta.polar_checkout_url}" target="_blank">Get v${meta.latest_version} via Gumroad</a>
+          <span style="font-size:12px; color:var(--dim);">${productKey === 'jadeite' ? 'Runs in the browser, always in the current version. Enter your license key above to get the Pro key.' : 'Enter license key above to unlock direct download.'}</span>
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    resDiv.innerHTML = `<span style="color:var(--bad);">Error reading versions registry: ${err.message}</span>`;
+  }
+}
+</script>
+
+
+<script src="paypal-checkout.js"></script>
+</body>
+</html>
