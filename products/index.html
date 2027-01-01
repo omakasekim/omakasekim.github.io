@@ -1,0 +1,2126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aether Systems — Commercial Product Specifications &amp; Interactive Sandboxes</title>
+  <meta name="description" content="Comprehensive technical specifications, architecture diagrams, CLI syntax, and interactive client-side sandboxes for Aether commercial software suites.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22 font-weight=%22bold%22 fill=%22%232563eb%22>A</text></svg>">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <!-- Gumroad Official Embedded Checkout SDK -->
+  <script src="https://gumroad.com/js/gumroad.js"></script>
+  <!-- PayPal SDK -->
+  <style>
+    :root {
+      --bg: #06080d;
+      --bg-alt: #0a0e15;
+      --surface: #0e131d;
+      --surface-border: #1a2332;
+      --surface-hover: #151d2c;
+      --surface-card: #0b1018;
+      --text: #e2e8f0;
+      --text-muted: #8b99ac;
+      --text-dim: #526072;
+      --primary: #38bdf8;
+      --primary-dim: rgba(56, 189, 248, 0.12);
+      --accent: #10b981;
+      --accent-dim: rgba(16, 185, 129, 0.12);
+      --purple: #a855f7;
+      --purple-dim: rgba(168, 85, 247, 0.12);
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(6, 8, 13, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--surface-border);
+    }
+    .nav-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 68px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--primary);
+      background: var(--primary-dim);
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    nav {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+    nav a:hover { color: #f8fafc; }
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn-nav-buy {
+      background: #0062ff;
+      color: #fff;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.86rem;
+      transition: background 0.15s ease;
+    }
+    .btn-nav-buy:hover { background: #0050d4; }
+    .btn-sample {
+      background: #0c121e;
+      border: 1px solid #1a2536;
+      color: #94a3b8;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn-sample:hover { border-color: var(--primary); color: #fff; }
+
+    /* Floating Sub-Nav Pills */
+    .product-pills-bar {
+      position: sticky;
+      top: 68px;
+      z-index: 90;
+      background: rgba(10, 14, 22, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--surface-border);
+      padding: 10px 0;
+      margin-bottom: 40px;
+    }
+    .pills-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+    .pills-scroll::-webkit-scrollbar { display: none; }
+    @media (max-width: 640px) { .spec-table { display: block; max-width: 100%; overflow-x: auto; } }
+    .prod-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: #0e1420;
+      border: 1px solid #1e293b;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .prod-pill:hover, .prod-pill.active {
+      background: var(--primary-dim);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #38bdf8;
+    }
+
+    /* Hero */
+    .prod-hero {
+      padding: 48px 0 36px;
+      text-align: center;
+      border-bottom: 1px solid var(--surface-border);
+      margin-bottom: 48px;
+    }
+    .pill-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #38bdf8;
+      margin-bottom: 16px;
+    }
+    .card-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #94a3b8;
+    }
+
+    /* Product Section Box */
+    .product-section {
+      background: #090e18;
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 40px;
+      margin-bottom: 64px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+      scroll-margin-top: 140px;
+      position: relative;
+    }
+    .product-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+    }
+    .prod-title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: -0.02em;
+    }
+    .prod-price-tag {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .prod-price {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #38bdf8;
+      font-family: var(--mono);
+    }
+    .prod-price-sub {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      text-transform: uppercase;
+    }
+
+    /* Architecture Diagrams */
+    .ascii-diagram {
+      background: #04060a;
+      border: 1px solid #141c28;
+      border-radius: 8px;
+      padding: 16px 20px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #93c5fd;
+      overflow-x: auto;
+      margin: 20px 0;
+      white-space: pre;
+    }
+
+    /* Comparison Table */
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 0.88rem;
+    }
+    .spec-table th, .spec-table td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--surface-border);
+    }
+    .spec-table th {
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(255,255,255,0.02);
+    }
+
+    /* Interactive Sandbox Box */
+    .sandbox-box {
+      background: #04070d;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 32px 0 20px;
+      position: relative;
+    }
+    .sandbox-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .sandbox-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sandbox-badge {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: #10b981;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .sandbox-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .sandbox-editor {
+      width: 100%;
+      min-height: 90px;
+      background: #070b12;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+      color: #f1f5f9;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      padding: 12px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .sandbox-editor:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .sandbox-output {
+      background: #020407;
+      border: 1px solid #121824;
+      border-radius: 6px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: #94a3b8;
+      max-height: 280px;
+      overflow-y: auto;
+      margin-top: 14px;
+      white-space: pre-wrap;
+    }
+    .btn-run-sandbox {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 18px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn-run-sandbox:hover {
+      background: #0284c7;
+      box-shadow: 0 0 14px rgba(2, 132, 199, 0.4);
+    }
+
+    /* Action Buttons */
+    .cta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .btn-polar-checkout {
+      background: #0062ff;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 10px 22px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .btn-polar-checkout:hover {
+      background: #0050d4;
+      box-shadow: 0 4px 18px rgba(0, 98, 255, 0.35);
+    }
+  
+/* Navigation Dropdown Menus */
+.nav-dropdown { position: relative; display: inline-flex; align-items: center; }
+.nav-dropdown-trigger {
+  background: transparent; border: none; color: var(--text-muted); font-family: inherit;
+  font-size: 0.9rem; font-weight: 500; cursor: pointer; padding: 6px 10px; display: inline-flex;
+  align-items: center; gap: 5px; transition: color 0.18s ease;
+}
+.nav-dropdown-trigger:hover, .nav-dropdown:hover .nav-dropdown-trigger { color: #f8fafc; }
+.dropdown-chevron { transition: transform 0.2s ease; opacity: 0.7; }
+.nav-dropdown:hover .dropdown-chevron { transform: rotate(180deg); opacity: 1; }
+.nav-dropdown-menu {
+  position: absolute; top: calc(100% + 4px); left: 0; min-width: 270px; background: #0b1019;
+  border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
+  padding: 8px; display: none; z-index: 2000; backdrop-filter: blur(14px);
+}
+.nav-dropdown:hover .nav-dropdown-menu { display: block; animation: fadeInNav 0.15s ease-out; }
+.nav-dropdown-menu a { display: block; padding: 8px 12px; color: #cbd5e1; text-decoration: none; border-radius: 6px; transition: all 0.14s ease; }
+.nav-dropdown-menu a:hover { background: rgba(56, 189, 248, 0.12); color: #38bdf8; }
+.dropdown-item-title { display: block; font-size: 0.88rem; font-weight: 600; color: #f1f5f9; }
+.dropdown-item-desc { display: block; font-size: 0.74rem; color: #64748b; margin-top: 2px; }
+.dropdown-divider { height: 1px; background: rgba(255, 255, 255, 0.08); margin: 6px 0; }
+
+
+header {
+  position: sticky; top: 0; z-index: 1000; background: rgba(6, 8, 13, 0.94);
+  backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255, 255, 255, 0.08); height: 54px;
+}
+.header-inner {
+  max-width: 980px; margin: 0 auto; padding: 0 20px; height: 100%;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.brand-logo { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.02em; color: #f8fafc; text-decoration: none; }
+.nav-links { display: flex; align-items: center; gap: 24px; }
+@media (max-width: 520px) { .header-inner { padding: 0 12px; } .nav-links { gap: 12px; } .btn-header-store { padding: 6px 10px; } }
+.nav-item {
+  background: none; border: none; color: #94a3b8; font-family: inherit; font-size: 0.9rem;
+  font-weight: 500; text-decoration: none; cursor: pointer; padding: 6px 0; display: inline-flex;
+  align-items: center; gap: 5px; transition: color 0.15s ease;
+}
+.nav-item:hover, .nav-dropdown:hover .nav-item { color: #f8fafc; }
+.nav-arrow { transition: transform 0.2s ease; opacity: 0.7; }
+.nav-dropdown:hover .nav-arrow { transform: rotate(180deg); opacity: 1; }
+.nav-dropdown { position: relative; display: inline-block; }
+.dropdown-content {
+  position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  min-width: 150px; background: #090e18; border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px; padding: 6px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65); display: none; z-index: 2000;
+}
+.nav-dropdown:hover .dropdown-content { display: block; }
+.dropdown-content a {
+  display: block; padding: 7px 12px; color: #cbd5e1; text-decoration: none;
+  font-size: 0.85rem; border-radius: 5px; white-space: nowrap; transition: all 0.12s;
+}
+.dropdown-content a:hover { background: rgba(56, 189, 248, 0.12); color: #38bdf8; }
+.btn-header-store {
+  background: #0284c7; color: #fff; font-size: 0.84rem; font-weight: 600;
+  padding: 6px 16px; border-radius: 6px; text-decoration: none; transition: background 0.15s;
+}
+.btn-header-store:hover { background: #0369a1; }
+
+
+    .btn-gumroad-checkout {
+      background: #ff90e8;
+      color: #000;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 10px 22px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #000;
+      transition: all 0.15s ease;
+    }
+    .btn-gumroad-checkout:hover {
+      background: #ff70e0;
+      box-shadow: 0 4px 18px rgba(255, 144, 232, 0.35);
+    }
+    .btn-paypal-checkout {
+      background: #0070ba;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid #005ea6;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn-paypal-checkout:hover {
+      background: #005ea6;
+      box-shadow: 0 4px 18px rgba(0, 112, 186, 0.35);
+    }
+    /* CLI & Architecture Terminal Box */
+    .cli-box {
+      background: #030712;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 24px 0;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .cli-header {
+      background: #0b1329;
+      padding: 10px 18px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #38bdf8;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .cli-header::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 16px 0 0 #f59e0b, 32px 0 0 #10b981;
+      margin-right: 36px;
+    }
+    .cli-body {
+      margin: 0;
+      padding: 18px 20px;
+      background: #020617;
+      overflow-x: auto;
+      max-width: 100%;
+      box-sizing: border-box;
+      -webkit-overflow-scrolling: touch;
+    }
+    .cli-body code {
+      display: block;
+      font-family: var(--mono);
+      font-size: clamp(0.55rem, 0.88vw, 0.74rem);
+      line-height: 1.42;
+      color: #93c5fd;
+      white-space: pre;
+    }
+
+    /* Spec Grid */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      margin: 24px 0;
+    }
+    .spec-col {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .spec-col h3 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .spec-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+  </style>
+</head>
+<body id="top">
+  <div class="bg-grid"></div>
+
+  <header>
+  <div class="header-inner">
+    <a href="../" class="brand-logo">AETHER</a>
+    <nav class="nav-links">
+      <a href="../#products" class="nav-item">Products</a>
+
+      <div class="nav-dropdown">
+        <button class="nav-item dropdown-btn" type="button">
+          Simulation
+          <svg class="nav-arrow" width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M1 1L4 4L7 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <div class="dropdown-content">
+          <a href="../simulation/#defense-matrix">Threat Matrix</a>
+          <a href="../simulation/#simulator">DDL Simulator</a>
+        </div>
+      </div>
+
+      <div class="nav-dropdown">
+        <button class="nav-item dropdown-btn" type="button">
+          About Us
+          <svg class="nav-arrow" width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M1 1L4 4L7 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <div class="dropdown-content">
+          <a href="../#enterprise">Licensing</a>
+          <a href="../#enterprise">Benchmark</a>
+          <a href="../#publications">Papers</a>
+          <a href="../#enterprise">Audits</a>
+        </div>
+      </div>
+    </nav>
+    <a href="../shop/" class="btn-header-store">Store</a>
+  </div>
+</header>
+
+  <!-- Sticky Sub-Nav Pills -->
+  <div class="product-pills-bar">
+    <div class="container">
+      <div class="pills-scroll">
+        <a href="#aether" class="prod-pill active">Aether Desktop ($3.99)</a>
+        <a href="#jadeite" class="prod-pill">Jadeite ($8.99)</a>
+        <a href="#fluorium" class="prod-pill">Fluorium (free test)</a>
+        <a href="#sentinel-kit" class="prod-pill">Sentinel Kit ($8.99)</a>
+        <a href="#hexane" class="prod-pill">Hexane Compiler ($8.99)</a>
+        <a href="#rea" class="prod-pill">REA 7.2 (Commercial)</a>
+        <a href="#vmp-devirt" class="prod-pill">VMP_DEVIRT ($12.99)</a>
+        <a href="#zk-hypervm" class="prod-pill">zk-HyperVM ($8.99)</a>
+        <a href="#medcrypto" class="prod-pill">MedCrypto Suite ($8.99)</a>
+        <a href="#rusty-chain-kit" class="prod-pill">Rusty Chain Kit ($8.99)</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="prod-hero">
+      <span class="pill-badge">COMMERCIAL AIR-GAPPED DISTRIBUTION</span>
+      <h1 style="font-size: 2.4rem; font-weight: 800; color: #f8fafc; margin-bottom: 12px; letter-spacing: -0.02em;">
+        Product Specifications &amp; Interactive Testbeds
+      </h1>
+      <p style="color: var(--text-muted); font-size: 1.05rem; max-width: 840px; margin: 0 auto; line-height: 1.7;">
+        All commercial repositories operate under private, air-gapped distribution. Below is the exhaustive architectural documentation, CLI manuals, and client-side interactive testbeds for evaluating each engine before procurement.
+      </p>
+
+      <!-- Security Bundle Banner -->
+      <div style="margin: 32px auto 0; max-width: 900px; background: linear-gradient(135deg, rgba(2, 132, 199, 0.15) 0%, rgba(14, 21, 34, 0.9) 100%); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 12px; padding: 22px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; text-align: left;">
+        <div>
+          <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 4px;">
+            <span class="card-badge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8; border-color: rgba(56, 189, 248, 0.5);">OFFICIAL ALL-IN-ONE BUNDLE</span>
+            <span style="font-family: var(--mono); font-size: 0.72rem; color: #10b981; font-weight: 700;">Gumroad &bull; Instant Delivery</span>
+          </div>
+          <h3 style="font-size: 1.25rem; font-weight: 700; color: #f8fafc; margin: 2px 0 4px;">Aether Complete Security &amp; Developer Suite</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">Access all 7 production engines (Sentinel Kit, Hexane, REA 7.2, MedCrypto, VMP_DEVIRT, zk-HyperVM, Rusty Chain Kit) for one price, with a license for each.</p>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <a href="https://7497950237241.gumroad.com/l/xcnjz" target="_blank" class="btn-gumroad-checkout" style="white-space:nowrap;">
+            Buy Security Bundle via Gumroad &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PRODUCT 1: SENTINEL KIT ==================== -->
+    
+    <!-- AETHER SOVEREIGN DESKTOP -->
+    <section id="aether" class="product-section">
+      <div class="product-header">
+        <div>
+          <span class="card-badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border-color: rgba(56, 189, 248, 0.4);">SOVEREIGN DESKTOP &bull; macOS WORKSTATION</span>
+          <h2 class="prod-title" style="margin-top: 8px; color: #f8fafc;">Aether Sovereign Desktop Pro</h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px; max-width: 780px;">
+            One Mac app for office documents, OCR on HWPX and PDF, a tabbed browser with a Tor switch, chat with local AI models, an encrypted file vault and an anti-DPI proxy. It is neither a VPN nor Tor Browser.
+          </p>
+        </div>
+        <div class="prod-price-tag">
+          <span class="prod-price" style="color: #38bdf8;">$3.99</span>
+          <span class="prod-price-sub">Lifetime Commercial License &bull; macOS Apple Silicon</span>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;width:100%;">
+            <a href="https://7497950237241.gumroad.com/l/vgmjtb" target="_blank" class="btn-gumroad-checkout" style="text-align:center; text-decoration:none; font-weight:700; justify-content:center;">
+              Purchase Pro License ($3.99) &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="spec-grid">
+        <div class="spec-col">
+          <h3 style="color: #38bdf8;">Architectural Specifications</h3>
+          <ul class="spec-list">
+            <li><strong style="color: #f8fafc;">Package Name:</strong> <code>aether</code> v0.1.2 (Release 2026.11)</li>
+            <li><strong style="color: #f8fafc;">Target Platform:</strong> macOS (Apple Silicon arm64 / M1, M2, M3, M4)</li>
+            <li><strong style="color: #f8fafc;">Sovereign Document Engine:</strong> In-process Korean HWP3/HWP5/HWPX/DOCX/XLSX/PPTX/PDF parser</li>
+            <li><strong style="color: #f8fafc;">OCR:</strong> On-device OCR on HWPX, PDF &amp; images with table reconstruction &amp; formula recognition (some models are downloaded on first use)</li>
+            <li><strong style="color: #f8fafc;">Lossless Form-Filler:</strong> Byte-exact programmatic injection for government &amp; enterprise HWPX templates</li>
+            <li><strong style="color: #f8fafc;">Autonomous PII Redaction:</strong> Native masking for RRN (주민등록번호), phone, email, and bank details</li>
+            <li><strong style="color: #f8fafc;">8 Office Modules:</strong> Word (DOCX), Excel (XLSX), Slides (PPTX), PDF annotator, Markdown, Mindmaps, SQLite, Knowledge Graph</li>
+            <li><strong style="color: #f8fafc;">Cryptographic Vault:</strong> Fafnir AES-256-GCM sealed via PBKDF2 (100,000 rounds)</li>
+            <li><strong style="color: #f8fafc;">Anti-DPI Proxy:</strong> Sleipnir splits the first TLS packet so that simple filters do not see the site name in one piece. It is not a VPN and does not hide your address</li>
+            <li><strong style="color: #f8fafc;">Browser:</strong> Aetherum with a tracker blocker and a switch for a Tor service on your Mac (Tor itself is not included; this is not Tor Browser)</li>
+            <li><strong style="color: #f8fafc;">Local AI:</strong> DeepSeek-R1 Distill 14B and Qwen through MLX or Ollama; that software and the models are separate downloads</li>
+          </ul>
+        </div>
+        <div class="spec-col">
+          <h3 style="color: #10b981;">Privacy</h3>
+          <ul class="spec-list">
+            <li><strong style="color: #f8fafc;">Local by Default:</strong> Documents, notes, vault files and local models stay on your Mac. Cloud AI is optional, needs your own API key and sends your request to the provider you choose.</li>
+            <li><strong style="color: #f8fafc;">What the Vault Covers:</strong> Fafnir encrypts the copies you store in it. The original file stays where it was, and notes are not encrypted.</li>
+            <li><strong style="color: #f8fafc;">WASM Web Compatibility:</strong> Core office engine, vault cryptography, and AI council run 100% in-browser.</li>
+            <li><strong style="color: #f8fafc;">Verification Tests:</strong> 300 comprehensive verification points passing with 100% green status across 16 test suites.</li>
+            <li><strong style="color: #f8fafc;">Air-Gapped Auditing:</strong> Block-level semantic document diffing and token-aware RAG chunking.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- INLINE RECTANGULAR TESTBED BOX -->
+      <div style="margin-top:28px; background:#080d16; border:1px solid rgba(56,189,248,0.3); border-radius:10px; padding:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+          <div>
+            <span class="card-badge" style="color:#38bdf8; border-color:rgba(56,189,248,0.4); margin-bottom:4px; display:inline-block;">IN-BROWSER WORKSPACE TRIAL</span>
+            <h3 style="font-size:1.15rem; color:#f8fafc; margin:0;">Aether Sovereign HyperOffice 실시간 체험</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin:2px 0 0;">새 창을 띄울 필요 없이 아래 네모 박스 안에서 8대 오피스, AES-256 암호화 금고, 마인드맵을 직접 조작해보실 수 있습니다.</p>
+          </div>
+          <button class="btn-primary" id="btn-toggle-aether-trial" onclick="toggleAetherTrial()" style="cursor:pointer; font-size:0.88rem; padding:8px 16px;">
+            Try 해보실래요?
+          </button>
+        </div>
+        <div id="aether-trial-container" style="display:none; margin-top:14px; border:1px solid rgba(255,255,255,0.1); border-radius:8px; overflow:hidden;">
+          <iframe id="aether-frame" src="../aether/" style="width:100%; height:620px; border:none; background:#06080d;"></iframe>
+        </div>
+      </div>
+
+      <div class="cli-box" style="margin-top:24px;">
+        <div class="cli-header">Aether System Architecture Diagram</div>
+        <pre class="cli-body"><code>                                ┌──────────────────────────────────────────┐
+                                │               AETHER CORE                │
+                                │   Sovereign Document Engine & MCP Host   │
+                                └────────────────────┬─────────────────────┘
+                                                     │
+   ┌──────────────────────┬──────────────────────────┼──────────────────────────┬──────────────────────┐
+   ▼                      ▼                          ▼                          ▼                      ▼
+┌──────────────────┐┌──────────────────┐   ┌──────────────────┐   ┌──────────────────┐┌──────────────────┐
+│ HYPEROFFICE      ││ SOVEREIGN OCR    │   │ MÍMISBRUNNR      │   │ FAFNIR VAULT     ││ SLEIPNIR & TOR   │
+│ 8-Module Suite   ││ Top-Tier HWPX/PDF│   │ Local Neural AI  │   │ AES-256-GCM      ││ Anti-DPI Engine  │
+│ Docs/Sheets/Form ││ PII Redaction    │   │ DeepSeek-R1 14B  │   │ Zero-Knowledge   ││ Multi-Tab Onion  │
+└──────────────────┘└──────────────────┘   └──────────────────┘   └──────────────────┘└──────────────────┘</code></pre>
+      </div>
+    </section>
+
+    <!-- ==================== JADEITE 3D SURGICAL ANATOMY ==================== -->
+    <section id="jadeite" class="product-section">
+      <div class="product-header">
+        <div>
+          <span class="card-badge" style="background: rgba(45, 212, 191, 0.15); color: #2dd4bf; border-color: rgba(45, 212, 191, 0.4);">3D ANATOMY &amp; SURGERY BOARD</span>
+          <h2 class="prod-title" style="margin-top: 8px; color: #f8fafc;">Jadeite</h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+            A 3D anatomy board for explaining operations to patients and for teaching. Not a medical device; no clinician has reviewed the content yet.
+          </p>
+        </div>
+        <div class="prod-price-tag">
+          <span class="prod-price" style="color: #2dd4bf;">$8.99</span>
+          <span class="prod-price-sub">Perpetual Commercial Pro License</span>
+        </div>
+      </div>
+
+      <p style="color: var(--text); font-size: 0.95rem; line-height: 1.7; margin-bottom: 16px;">
+        Jadeite puts a full 3D human body in the browser with WebGL and WebAssembly, in place of a sketch on paper. Talk, and the structures you mention are highlighted by speech recognition that runs on the device. Draw a body part, and a small neural network suggests which one it is and opens it in 3D. Then go through an operation step by step: incision, exposure, clamps, repair and closure, or a scope or catheter where the operation uses one. Audio never leaves the device. The speech model is downloaded once, and a paper search sends only the search words.
+      </p>
+
+      <div class="ascii-diagram">
++-------------------------------------------------------------------------------------------------+
+|                                          JADEITE                                                |
+|                   3D Anatomy and Surgery Board for Explanation and Teaching                     |
++-------------------------------------------------------------------------------------------------+
+          |                                      |                                   |
+          v                                      v                                   v
+[ 01-Anatomy Atlas ]                  [ 02-OR &amp; Cath Lab ]                 [ 03-On-Device AI ]
+2,234 3D Structures (8 Layers)        3D Trench Incisions &amp; Bleeding       Local Whisper Speech (WebGPU)
+BodyParts3D &amp; FMA IDs                 Vascular Bulldog Clamps &amp; Sutures    Quick, Draw! Sketch CNN
+Quadrilingual Clinical Lexicon        Cath PCI: Femoral, Balloon, Stent    No Telemetry</div>
+
+      <h3 style="font-size: 1.15rem; color: #f8fafc; margin: 24px 0 12px;">Core Architectural Specifications</h3>
+      <ul style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.75; padding-left: 20px; margin-bottom: 20px;">
+        <li><strong style="color: #f1f5f9;">Full 3D Anatomical Atlas:</strong> 2,234 individually selectable anatomical structures partitioned across 8 hierarchical layers: skin, muscles, arteries, veins, nerves, organs, skeleton, and joints/ligaments.</li>
+        <li><strong style="color: #f1f5f9;">Names in four languages:</strong> Korean, English, Japanese and Latin from Wikidata and Terminologia Anatomica 2, with tooth numbers (#36) and spinal levels (C1 to L5). Korean and Japanese names do not cover every structure; the English one is shown then.</li>
+        <li><strong style="color: #f1f5f9;">175 named surgeries:</strong> 14 specialties, performed step by step on one adult male reference body, open, through a scope or through a catheter. They explain the order of an operation; they are not for technique training or patient-specific planning.</li>
+        <li><strong style="color: #f1f5f9;">Operating room:</strong> incisions with wound edges, arterial and venous bleeding, clamps, cautery, suction and sutures. Blood is drawn as droplets, not as a fluid simulation.</li>
+        <li><strong style="color: #f1f5f9;">Simulated monitor:</strong> heart rhythm, blood pressure, blood loss and the effect of drugs follow from what you do. The values are a simulation, not patient data.</li>
+        <li><strong style="color: #f1f5f9;">Speech and sketches on the device:</strong> Whisper through transformers.js (WebGPU or WebAssembly), and a small network trained on 145,800 Quick, Draw! drawings that names the body part among its first three suggestions in 98.3% of 16,200 others.</li>
+        <li><strong style="color: #f1f5f9;">Known limits:</strong> female anatomy, the thyroid gland, limb nerves and some other organs are not in the atlas; operations on them are shown at the landmark only.</li>
+      </ul>
+
+      <!-- INTERACTIVE TESTBED / LIVE APP LAUNCHER -->
+      <div class="sandbox-box" style="border-color: rgba(45, 212, 191, 0.4);">
+        <div class="sandbox-header">
+          <div class="sandbox-title">
+            <span style="color: #2dd4bf;">⚡ Interactive Live Surgical Anatomy Board (Web Trial Edition)</span>
+            <span class="sandbox-badge" style="background: rgba(45, 212, 191, 0.15); color: #2dd4bf; border-color: rgba(45, 212, 191, 0.35);">WebGL</span>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-dim); font-family: var(--mono);">On-Device 3D Dissection</div>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; margin-bottom: 14px;">
+          The trial includes the whole 3D body, the dissection tools, the simulated monitor and one operation, the repair of a left forearm flexor tendon:
+        </p>
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom: 14px;">
+          <a href="../jadeite/" target="_blank" class="btn-sample" style="background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%); color: #0b1f1d; font-weight: 700; text-decoration: none; padding: 10px 18px; border: none;">
+            Launch Fullscreen Live Web App (/jadeite/) &rarr;
+          </a>
+          <span style="font-size: 0.82rem; color: var(--text-dim); font-family: var(--mono);">Trial Case: Left Forearm Tendon Repair &bull; Pro Key Unlocks All 175 Surgeries</span>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <div style="font-size: 0.84rem; color: var(--text-dim); font-family: var(--mono);">
+          Version 0.6.0 &bull; Pro keys signed with ML-DSA-65 (post-quantum)
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <a href="https://7497950237241.gumroad.com/l/bqlvjw" target="_blank" class="btn-gumroad-checkout" style="background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%); color: #0b1f1d; font-weight: 700;">
+            Purchase Jadeite Pro License ($8.99) &rarr;
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="fluorium" class="product-section">
+      <div class="product-header">
+        <div>
+          <span class="card-badge" style="background: rgba(79, 216, 255, 0.15); color: #4fd8ff; border-color: rgba(79, 216, 255, 0.4);">POLYMATH LEARNING SUITE &bull; PUBLIC TEST BUILD</span>
+          <h2 class="prod-title" style="margin-top: 8px; color: #f8fafc;">Fluorium</h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+            A JARVIS-style study assistant for chemistry, physics, mathematics, biology, economics, philosophy, computer science, history and languages.
+          </p>
+        </div>
+        <div class="prod-price-tag">
+          <span class="prod-price" style="color: #4fd8ff;">Free</span>
+          <span class="prod-price-sub">Public test site</span>
+        </div>
+      </div>
+
+      <p style="color: var(--text); font-size: 0.95rem; line-height: 1.7; margin-bottom: 16px;">
+        Fluorium answers with deterministic solvers and authored content, never with a language model. Every answer is reproducible and shows its worked steps. Everything runs in the browser, and progress stays in local storage.
+      </p>
+
+      <ul style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.75; padding-left: 20px; margin-bottom: 20px;">
+        <li><strong style="color: #f1f5f9;">113 step-by-step solvers</strong> across chemistry, physics, mathematics, economics and computer science, typeset with KaTeX.</li>
+        <li><strong style="color: #f1f5f9;">182 textbook chapters</strong> with worked examples, figures and 806 practice problems tracked by a mastery system.</li>
+        <li><strong style="color: #f1f5f9;">118 interactive 3D molecules</strong>, a full periodic table, 18 animated reaction mechanisms and 22 physics simulations.</li>
+        <li><strong style="color: #f1f5f9;">Study tools:</strong> IB, SAT, French lyc&eacute;e and Gymnasium curriculum maps, PDF key-point summaries, quiz and flash-card maker, and a voice tutor.</li>
+        <li><strong style="color: #f1f5f9;">Optional Miku voice</strong> for the voice tutor in English, Korean, French and German, synthesized on your device (WebGPU or CPU). The first use downloads about 270 MB of voice models, which are then cached. This is an unofficial fan voice model; Hatsune Miku is a trademark of Crypton Future Media, Inc.</li>
+      </ul>
+
+      <div class="sandbox-box" style="border-color: rgba(79, 216, 255, 0.4);">
+        <div class="sandbox-header">
+          <div class="sandbox-title">
+            <span style="color: #4fd8ff;">Live Fluorium web app</span>
+            <span class="sandbox-badge" style="background: rgba(79, 216, 255, 0.15); color: #4fd8ff; border-color: rgba(79, 216, 255, 0.35);">Test build</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom: 6px;">
+          <a href="../fluorium/" target="_blank" class="btn-sample" style="background: linear-gradient(135deg, #4fd8ff 0%, #0e7490 100%); color: #041018; font-weight: 700; text-decoration: none; padding: 10px 18px; border: none;">
+            Launch Fluorium (/fluorium/) &rarr;
+          </a>
+          <span style="font-size: 0.82rem; color: var(--text-dim); font-family: var(--mono);">Try: "pH of 0.1 M acetic acid" &bull; "projectile 20 m/s at 30 deg"</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="sentinel-kit" class="product-section">
+      <div class="product-header">
+        <div>
+          <span class="card-badge">B2B DEVELOPER INFRASTRUCTURE</span>
+          <h2 class="prod-title" style="margin-top: 8px;">Sentinel Kit</h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+            Deterministic CI matrix pruner, database migration lock analyzer &amp; zero-dependency security toolchains.
+          </p>
+        </div>
+        <div class="prod-price-tag">
+          <span class="prod-price">$8.99</span>
+          <span class="prod-price-sub">Perpetual Commercial License</span>
+        </div>
+      </div>
+
+      <p style="color: var(--text); font-size: 0.95rem; line-height: 1.7; margin-bottom: 16px;">
+        Monorepo of seven small, deterministic B2B and prosumer software tools. None of them call external LLM APIs or ship customer schemas to third-party inference services; everything runs entirely on local AST static analysis, PostgreSQL locking matrices, Wilson score statistics, and zero-backtracking DFA state machines.
+      </p>
+
+      <div class="ascii-diagram">
++-------------------------------------------------------------------------------------------------+
+|                                          SENTINEL KIT                                           |
+|                            100% Local CI/CD &amp; Air-Gapped Invariants                             |
++-------------------------------------------------------------------------------------------------+
+          |                                      |                                   |
+          v                                      v                                   v
+[ 01-matrix-pruner ]                  [ 02-drift-sentinel ]                [ 06-local-redactor ]
+Monorepo Diff Impact                  Postgres AST Lock Hazards            Offline PII Scanner &amp; Redactor
+Wilson Flake Dampening                Blocking Lock Modes (Exclusive)      Zero-Backtracking DFA
+Skip 58% Runner Minutes               Zero-Downtime Safe Rewrites          > 95 MB/s Wasm Kernel</div>
+
+      <h3 style="font-size: 1.15rem; color: #f8fafc; margin: 24px 0 12px;">Included Toolchain Packages (v1.5.0)</h3>
+      <ul style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.75; padding-left: 20px; margin-bottom: 20px;">
+        <li><strong style="color: #f1f5f9;">01-matrix-pruner:</strong> Monorepo diff impact pruner &amp; superseded-run canceller. Damps flaky test noise with Wilson score bounds and emits native GitHub Actions <code>strategy.matrix</code> JSON and Markdown job summaries.</li>
+        <li><strong style="color: #f1f5f9;">02-drift-sentinel:</strong> Pre-flight PostgreSQL 11–17 migration checker for Prisma, Alembic, and Flyway. Catches table rewrites, <code>VACUUM FULL</code>/<code>CLUSTER</code>, inline <code>UNIQUE</code>/<code>PRIMARY KEY</code> locks, unsafe <code>SET NOT NULL</code>, and breaking renames with SARIF 2.1.0 and multi-phase zero-downtime remediation plans.</li>
+        <li><strong style="color: #f1f5f9;">03-clinic-preauth:</strong> Browser intake normalizer, ANSI X12 270/271 eligibility parser, NCCI rule checker, batch revenue pre-validator, and zero-PHI SARIF 2.1.0 audit export.</li>
+        <li><strong style="color: #f1f5f9;">04-soc2-collector:</strong> Read-only IAM/MDM posture evaluator with SARIF 2.1.0 export, posture regression diffing, AES-256-GCM hash-chained vault key rotation, and standalone PDF 1.4 audit binders.</li>
+        <li><strong style="color: #f1f5f9;">05-stock-sentinel:</strong> High-frequency inventory and price change monitor with CDN flap hysteresis, multi-tick capture replay, Markdown digests, and HMAC-SHA256 signed webhook verification.</li>
+        <li><strong style="color: #f1f5f9;">06-local-redactor:</strong> Offline PII scanner and PDF content-stream redactor with built-in HIPAA, PCI-DSS, Secrets, and Legal rule packs, ReDoS protection, overlap-aware streaming, zero-plaintext SARIF, and a <code>wasip1</code> WebAssembly checksum kernel (&gt;95 MB/s).</li>
+        <li><strong style="color: #f1f5f9;">07-repo-guard:</strong> Dependency-free Python supply chain scanner with incremental <code>--diff</code>/<code>--staged</code> modes, Dockerfile checks, custom JSON policies, and SARIF 2.1.0 output.</li>
+      </ul>
+
+      <!-- INTERACTIVE LIVE TESTBED (OBFUSCATED DIST BUNDLES) -->
+      <div class="sandbox-box">
+        <div class="sandbox-header">
+          <div class="sandbox-title">
+            <span>⚡ Live Testbed: Sentinel Kit Multi-Tool Engine</span>
+            <span class="sandbox-badge">sentinel-kit 1.5.0</span>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-dim); font-family: var(--mono);">Runs the shipped obfuscated 02-drift-sentinel, 06-local-redactor &amp; 01-matrix-pruner bundles locally in your browser. Zero network calls.</div>
+        </div>
+        <div class="sandbox-controls" id="sentinel-mode-bar">
+          <button class="btn-sample" id="sentinel-tab-drift" onclick="setSentinelMode('drift')" style="border-color: #38bdf8; color: #f8fafc;">02: PG DDL Lock Analyzer</button>
+          <button class="btn-sample" id="sentinel-tab-redact" onclick="setSentinelMode('redact')">06: Offline PII Redactor</button>
+          <button class="btn-sample" id="sentinel-tab-prune" onclick="setSentinelMode('prune')">01: CI Matrix Pruner</button>
+          <label class="btn-sample" id="sentinel-pg-wrap">PostgreSQL <select id="sentinel-pg" aria-label="PostgreSQL version"><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option selected>16</option><option>17</option></select></label>
+          <label class="btn-sample" id="sentinel-pack-wrap" style="display:none;">Rule Pack <select id="sentinel-pack" aria-label="Redactor rule pack"><option value="all" selected>All Built-In</option><option value="hipaa">HIPAA</option><option value="pci-dss">PCI-DSS</option><option value="legal">Legal / Tax</option><option value="secrets">Secrets</option></select></label>
+        </div>
+        <div class="sandbox-controls" id="sentinel-presets-drift">
+          <button class="btn-sample" onclick="loadSentinelTest('lock')">NOT NULL Add</button>
+          <button class="btn-sample" onclick="loadSentinelTest('unique')">UNIQUE + SET NOT NULL</button>
+          <button class="btn-sample" onclick="loadSentinelTest('maint')">VACUUM FULL + RENAME</button>
+          <button class="btn-sample" onclick="loadSentinelTest('rewrite')">Volatile Default Rewrite</button>
+          <button class="btn-sample" onclick="loadSentinelTest('index')">Non-Concurrent Index</button>
+          <button class="btn-sample" onclick="loadSentinelTest('safe')">Safe PG 16 Rollout</button>
+        </div>
+        <div class="sandbox-controls" id="sentinel-presets-redact" style="display:none;">
+          <button class="btn-sample" onclick="loadSentinelTest('hipaa')">HIPAA Clinical Intake</button>
+          <button class="btn-sample" onclick="loadSentinelTest('pci')">PCI-DSS Payment Log</button>
+          <button class="btn-sample" onclick="loadSentinelTest('legal')">Legal / Tax Workpaper</button>
+        </div>
+        <div class="sandbox-controls" id="sentinel-presets-prune" style="display:none;">
+          <button class="btn-sample" onclick="loadSentinelTest('monorepo')">Core Crypto Diff (Transitive)</button>
+          <button class="btn-sample" onclick="loadSentinelTest('docs')">Docs-Only Diff (Smoke Anchor)</button>
+          <button class="btn-sample" onclick="loadSentinelTest('lockfile')">Lockfile Touch (Global)</button>
+        </div>
+        <textarea id="sentinel-input" class="sandbox-editor" placeholder="Paste a PostgreSQL migration, text to redact, or changed file paths (one per line)" spellcheck="false"></textarea>
+        <button class="btn-run-sandbox" onclick="runSentinelSandbox()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span id="sentinel-run-label">Run Local Preflight Evaluation</span>
+        </button>
+        <div id="sentinel-output" class="sandbox-output">Pick a tool tab and sample preset, then run. All SQL lock evaluation, PII checksum redaction, and monorepo matrix pruning execute locally inside your browser.</div>
+      </div>
+
+      <div class="cta-row">
+        <div style="font-size: 0.84rem; color: var(--text-dim); font-family: var(--mono);">
+          Artifact: <code style="color: #38bdf8;">sentinel-kit-2.3.0.tar.gz</code> &bull; Node.js tools, no npm packages
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <a href="https://7497950237241.gumroad.com/l/cnogyy" target="_blank" class="btn-gumroad-checkout">
+            Purchase Sentinel Kit License ($8.99) &rarr;
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PRODUCT 2: HEXANE ==================== -->
+    <section id="hexane" class="product-section">
+      <div class="product-header">
+        <div>
+          <span class="card-badge">COMPILER &amp; RUNTIME</span>
+          <h2 class="prod-title" style="margin-top: 8px;">Hexane / Carbonation</h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+            Ultra-high-performance pure-Rust compiler, interpreter, and distributed telemetry engine for the Carbon language.
+          </p>
+        </div>
+        <div class="prod-price-tag">
+          <span class="prod-price">$8.99</span>
+          <span class="prod-price-sub">Perpetual Commercial License</span>
+        </div>
+      </div>
+
+      <p style="color: var(--text); font-size: 0.95rem; line-height: 1.7; margin-bottom: 16px;">
+        Zero-dependency, pure-Rust implementation of the Carbon programming language toolchain (<code>v0.10.0</code>). Builds from source in under 3.0 seconds, compiles Carbon source to optimized SemIR in 1.4 milliseconds (iterative constant folding, algebraic simplification, dead-branch pruning &amp; DCE via <code>--opt</code>), emits standalone native executables (<code>-O3</code>), hardened CFF VM bytecode (<code>revirt</code>), verifiable <code>zk-HyperVM</code> execution traces, SARIF 2.1.0 diagnostics, and a 4-tier distributed telemetry engine.
+      </p>
+
+      <div class="table-responsive">
+        <table class="spec-table">
+          <thead>
+            <tr><th>Metric / Guarantee</th><th>Hexane (Carbonation)</th><th>Official Carbon Explorer</th><th>Clang / LLVM 18</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Toolchain Startup</strong></td><td><strong>&lt; 3.0 sec</strong></td><td>&gt; 180 sec (Bazel)</td><td>&gt; 45 sec</td></tr>
+            <tr><td><strong>Compilation Latency</strong></td><td><strong>1.4 ms / unit</strong></td><td>240 ms / unit</td><td>42.0 ms / unit</td></tr>
+            <tr><td><strong>Peak Memory RSS</strong></td><td><strong>0.8 MB</strong></td><td>184 MB</td><td>64.2 MB</td></tr>
+            <tr><td><strong>Memory Safety</strong></td><td><strong style="color: var(--accent);">100% Safe Rust (0 UB)</strong></td><td>C++ (Potential Segfaults)</td><td>C++ (Potential Segfaults)</td></tr>
+            <tr><td><strong>SemIR <code>--opt</code> + CFF VM + zk-VM</strong></td><td><strong>YES (Built-in)</strong></td><td>NO</td><td>LLVM IR only</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- INTERACTIVE TESTBED -->
+      <div class="sandbox-box">
+        <div class="sandbox-header">
+          <div class="sandbox-title">
+            <span>⚡ Interactive Testbed: SemIR Optimizer, C99 Transpiler, VMP Re-Virt, zk-HyperVM &amp; SARIF</span>
+            <span class="sandbox-badge">Hexane 0.6.0 compiled to WebAssembly</span>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-dim); font-family: var(--mono);">Pure-Rust wasm32 &bull; 4 live modes</div>
+        </div>
+        <div class="sandbox-controls" id="hexane-mode-controls" style="margin-bottom: 8px;">
+          <button class="btn-sample" data-hexane-mode="compile" style="border-color: var(--primary); color: var(--primary);" onclick="setHexaneMode('compile')">Mode 1: Compiler + SemIR --opt + C99</button>
+          <button class="btn-sample" data-hexane-mode="revirt_zk" onclick="setHexaneMode('revirt_zk')">Mode 2: VMP Re-Virt + Trace Replay</button>
+          <button class="btn-sample" data-hexane-mode="sarif" onclick="setHexaneMode('sarif')">Mode 3: Check SARIF 2.1.0 / JSON</button>
+          <button class="btn-sample" data-hexane-mode="format" onclick="setHexaneMode('format')">Mode 4: Formatter + --check</button>
+        </div>
+        <div class="sandbox-controls">
+          <button class="btn-sample" onclick="loadHexaneTest('opt_demo')">Sample: SemIR --opt Folding &amp; Pruning</button>
+          <button class="btn-sample" onclick="loadHexaneTest('sieve')">Sample: Sieve of Eratosthenes</button>
+          <button class="btn-sample" onclick="loadHexaneTest('fib')">Sample: Recursive Fibonacci</button>
+          <button class="btn-sample" onclick="loadHexaneTest('class')">Sample: Carbon Class Struct</button>
+          <button class="btn-sample" onclick="loadHexaneTest('messy')">Sample: Unformatted (fmt --check)</button>
+          <button class="btn-sample" onclick="loadHexaneTest('diag_err')">Sample: Semantic Error (SARIF HX0300)</button>
+        </div>
+        <textarea id="hexane-input" class="sandbox-editor" placeholder="Enter Carbon source code..."></textarea>
+        <button class="btn-run-sandbox" id="hexane-run-btn" onclick="runHexaneSandbox()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Run Hexane 0.6.0 WebAssembly Engine
+        </button>
+        <div id="hexane-output" class="sandbox-output">[HEXANE] Ready. Pick a mode and Carbon sample above, then run Hexane 0.6.0 (loads WebAssembly on first run).</div>
+      </div>
+
+      <div class="cta-row">
+        <div style="font-size: 0.84rem; color: var(--text-dim); font-family: var(--mono);">
+          Artifact: <code style="color: #38bdf8;">Hexane-0.10.0.tar.gz</code> &bull; Rust source code
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <a href="https://7497950237241.gumroad.com/l/cvjce" target="_blank" class="btn-gumroad-checkout">
+            Purchase Hexane License ($8.99) &rarr;
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PRODUCT 3: REA ==================== -->
+    <section id="rea" class="product-section">
+      <div class="product-header">
+        <div>
+          <span class="card-badge" style="border-color: rgba(168, 85, 247, 0.4); color: #c084fc;">REVERSE ENGINEERING WORKBENCH</span>
+          <h2 class="prod-title" style="margin-top: 8px;">REA by omakasekim — Reverse Engineer Anything</h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+            13-crate native Rust reverse-engineering platform, 303 MCP tools, multi-architecture disassembler (x86_64, AArch64, RV32GC/RV64GC), interactive call-graph view &amp; Pseudo-C decompiler.
+          </p>
+        </div>
+        <div class="prod-price-tag">
+          <span class="prod-price" style="color: #c084fc;">Commercial</span>
+          <span class="prod-price-sub">Perpetual License &bull; Gumroad</span>
+          <span class="prod-price-sub" style="font-size: 0.72rem;">Based on <a href="https://github.com/morluto/rea">morluto/rea</a> (MIT, &copy; 2026 morluto)</span>
+        </div>
+      </div>
+
+      <p style="color: var(--text); font-size: 0.95rem; line-height: 1.7; margin-bottom: 16px;">
+        REA is a local-first, multi-engine reverse-engineering platform, native desktop workbench (eframe / WGPU) with interactive call-graph visualization (search, neighborhood focus, cycle detection, DOT/Mermaid export), WebAssembly browser inspector, command-line toolkit with offline SARIF 2.1.0 ledger verification (<code>rea-cli ledger-verify</code>), and Model Context Protocol (MCP) server for security researchers and autonomous coding agents. Provides binary parsing in Rust (Mach-O, ELF, PE, APK, DEX), multi-arch disassembly (x86_64, ARM64, native RV32GC/RV64GC RISC-V, eBPF), Pseudo-C decompilation, and evidence records linked by SHA-256. Pseudo-C is an approximation for reading, not source code to compile. The parser and pseudo-C had errors before 7.2.0, and AI agents could approve their own requests: please upgrade.
+      </p>
+
+      <div class="ascii-diagram">
++-------------------------------------------------------------------------------------------------+
+|                                REA 7.2.1 ARCHITECTURE (13 CRATES)                               |
++-------------------------------------------------------------------------------------------------+
+Layer 0: rea-formats (Mach-O, ELF, PE, APK, DEX, WASM, ASAR, SquashFS) &amp; rea-evidence (SHA-256 + SARIF)
+Layer 1: rea-disasm (x86, ARM64, RV32GC/RV64GC RISC-V, eBPF, CFG Recovery) &amp; rea-js (Bundle Unpacker)
+Layer 2: rea-analysis (Bounded Call-Graph, API Boundaries, Spec Synthesizer) &amp; rea-platform
+Layer 3: rea-engines (Ghidra headless bridge, Rizin runner, Frida hooks, GDB/LLDB sessions)
+Layer 4-5: rea-engine (303 Tool Registry), rea-mcp (Native MCP Server), rea-ai (Orchestrator)
+Layer 6-7: rea desktop (eframe / WGPU interactive call graph), rea-cli, rea-web (Client-side WASM)</div>
+
+      <!-- INTERACTIVE TESTBED -->
+      <div class="sandbox-box">
+        <div class="sandbox-header">
+          <div class="sandbox-title">
+            <span>⚡ Live Testbed: Multi-Arch Disassembler, Call Graph &amp; Pseudo-C Lifter</span>
+            <span class="sandbox-badge" style="color: #c084fc; border-color: rgba(168, 85, 247, 0.4); background: rgba(168, 85, 247, 0.1);">REA 7.2.1 engine</span>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-dim); font-family: var(--mono);">The real rea-disasm crate compiled to WebAssembly (loaded on first run). Your bytes stay in this page.</div>
+        </div>
+        <div class="sandbox-controls">
+          <button class="btn-sample" onclick="loadReaTest('x86')">x86_64: load, add, return</button>
+          <button class="btn-sample" onclick="loadReaTest('callgraph')">x86_64: call graph + branching CFG</button>
+          <button class="btn-sample" onclick="loadReaTest('arm')">AArch64: add two arguments</button>
+          <button class="btn-sample" onclick="loadReaTest('riscv')">RISC-V 64: branch and add</button>
+          <select id="rea-arch" class="btn-sample" aria-label="Architecture"><option value="x86_64">x86_64</option><option value="x86">x86 (32-bit)</option><option value="aarch64">AArch64</option><option value="arm">ARM (32-bit)</option><option value="riscv64">RISC-V 64</option><option value="riscv32">RISC-V 32</option></select>
+          <input id="rea-base" class="btn-sample" aria-label="Load address (hex)" value="1000" size="10" spellcheck="false">
+        </div>
+        <textarea id="rea-input" class="sandbox-editor" placeholder="Machine code as hex bytes, e.g. 55 48 89 e5 5d c3 (up to 64 KB)" spellcheck="false"></textarea>
+        <button class="btn-run-sandbox" style="background: linear-gradient(180deg, #9333ea 0%, #7e22ce 100%);" onclick="runReaSandbox()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Disassemble, Build Call Graph &amp; Lift to Pseudo-C
+        </button>
+        <div id="rea-output" class="sandbox-output">Pick a sample or paste hex bytes, choose the architecture and load address, then run. Function discovery, CFG/call-graph recovery, disassembly and pseudo-C come from the REA 7.2.1 engine.</div>
+      </div>
+
+      <div class="cta-row">
+        <div style="font-size: 0.84rem; color: var(--text-dim); font-family: var(--mono);">
+          Commercial Distribution &bull; 13-Crate Rust Workspace &bull; SHA-256 Verified &bull; <a href="../rea/" style="color: #c084fc; text-decoration: underline;">Launch Full Browser Workbench &rarr;</a>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <a href="https://7497950237241.gumroad.com/l/hyyezm" target="_blank" class="btn-gumroad-checkout">
+            Purchase REA 7.2.1 Commercial License &rarr;
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PRODUCT 4: VMP_DEVIRT ==================== -->
+    <section id="vmp-devirt" class="product-section">
+      <div class="product-header">
+        <div>
+          <span class="card-badge">BINARY DEVIRTUALIZATION</span>
+          <h2 class="prod-title" style="margin-top: 8px;">VMP_DEVIRT</h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+            Research toolkit for virtualized 64-bit code: recorded VMProtect 3.x traces and a demo VM format (v1.5.1).
+          </p>
+        </div>
+        <div class="prod-price-tag">
+          <span class="prod-price">$12.99</span>
+          <span class="prod-price-sub">Commercial Research License</span>
+        </div>
+      </div>
+
+      <p style="color: var(--text); font-size: 0.95rem; line-height: 1.7; margin-bottom: 16px;">
+        It works on two kinds of input. From an execution trace that you have already recorded, it slices one path of a small function, lifts it symbolically and writes WebAssembly or LLVM IR, but only when the result matches the recorded value. From programs in its own demo VM format (stack, register and nested VMs), it recovers the control flow, simplifies the expressions and writes WebAssembly, LLVM IR or readable C, with a report of what was proved and what was only tested. It does not record traces, unpack or rebuild protected executables, and it does not support Themida.
+      </p>
+
+      <div class="ascii-diagram">
+Recorded VMProtect 3.x trace              Demo VM container (SVMP64)
+          |                                          |
+          v                                          v
+[ Slice and lift one path ]               [ Recover control flow, remove VM layers ]
+          |                                          |
+          v                                          v
+[ Compare with the recorded value ]       [ Simplify: each result names its proof ]
+          |                                          |
+          v                                          v
+WebAssembly, LLVM IR                      WebAssembly, LLVM IR, readable C, proof report</div>
+
+      <!-- INTERACTIVE REAL RUST WASM + MBA TESTBED -->
+      <div class="sandbox-box">
+        <div class="sandbox-header">
+          <div class="sandbox-title">
+            <span>⚡ Live Testbed: vmp-devirt + wasm-superopt + iced-x86 (WebAssembly)</span>
+            <span class="sandbox-badge">Real Rust WASM engine</span>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-dim); font-family: var(--mono);">Runs the real Rust vmp-devirt 1.3.0 engine (SVMP64/SVMB CFG lifter + wasm-superopt MBA/opaque-predicate verifier + iced-x86 x86-64 Pin trace backward slicer) compiled to WebAssembly, plus the 64-bit linear MBA Moebius simplifier.</div>
+        </div>
+        <div class="sandbox-controls">
+          <button class="btn-sample" onclick="loadVmpTest('svmp_mba')">WASM: SVMP64 MBA + opaque</button>
+          <button class="btn-sample" onclick="loadVmpTest('svmp_loop')">WASM: SVMP64 cyclic loop</button>
+          <button class="btn-sample" onclick="loadVmpTest('x86_trace')">WASM: x86-64 trace slice</button>
+          <button class="btn-sample" onclick="loadVmpTest('mba')">MBA: obfuscated addition</button>
+          <button class="btn-sample" onclick="loadVmpTest('three')">MBA: three variables</button>
+          <button class="btn-sample" onclick="loadVmpTest('opaque')">MBA: opaque zero</button>
+          <button class="btn-sample" onclick="loadVmpTest('nonlinear')">Not linear: x*y</button>
+        </div>
+        <textarea id="vmp-input" class="sandbox-editor" placeholder="Enter a 64-bit MBA expression, `svmp:mba` / `svmp:loop`, or Pin x86-64 trace lines (`r:...` / `i:...`)" spellcheck="false"></textarea>
+        <button class="btn-run-sandbox" onclick="runVmpSandbox()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Devirtualize / Simplify &amp; Verify
+        </button>
+        <div id="vmp-output" class="sandbox-output">Pick a sample (real Rust vmp-devirt WASM container/trace or 64-bit MBA expression) and run.</div>
+      </div>
+
+      <div class="cta-row">
+        <div style="font-size: 0.84rem; color: var(--text-dim); font-family: var(--mono);">
+          Artifact: <code style="color: #38bdf8;">VMP_DEVIRT-1.5.1.tar.gz</code> &bull; Source of three Rust tools (vmp-devirt, wasm-superopt, absint) and Python scripts for Z3 and Triton
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <a href="https://7497950237241.gumroad.com/l/bndufv" target="_blank" class="btn-gumroad-checkout">
+            Purchase VMP_DEVIRT License ($12.99) &rarr;
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PRODUCT 5: ZK-HYPERVM ==================== -->
+    <section id="zk-hypervm" class="product-section">
+      <div class="product-header">
+        <div>
+          <span class="card-badge">APPLIED CRYPTOGRAPHY &amp; ZKVM</span>
+          <h2 class="prod-title" style="margin-top: 8px;">zk-HyperVM</h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+            Zero-knowledge proofs about an emulated virtual machine and its page tables (v0.9.1).
+          </p>
+        </div>
+        <div class="prod-price-tag">
+          <span class="prod-price">$8.99</span>
+          <span class="prod-price-sub">Commercial Research License</span>
+        </div>
+      </div>
+
+      <p style="color: var(--text); font-size: 0.95rem; line-height: 1.7; margin-bottom: 16px;">
+        zk-HyperVM emulates a small virtual machine with 16 registers, 12 instructions, VM exits and nested page tables, and proves that a run followed its rules step by step. An accepted proof shows that every step starts where the previous one ended, that arithmetic, loads, stores and address translations are right, and what the final registers are. It does not show which program ran, what memory held at the start, or anything about a real processor. It does not use hardware virtualization and cannot boot an operating system. <strong>Proofs made before 0.9.0 do not show correct execution and are refused; make them again.</strong>
+      </p>
+
+      <div class="ascii-diagram">
+Guest program (emulated, one step at a time)
+    |
+    v
+[ 7 circuits: arithmetic, memory, page walks, exits, devices ]
+    |
+    v
+[ Nova-style folding of relaxed R1CS, state linked step to step ]
+    |
+    v
+[ Proof bundle: size and checking time grow with the number of steps ]</div>
+
+      <!-- INTERACTIVE REAL WASM TESTBED -->
+      <div class="sandbox-box">
+        <div class="sandbox-header">
+          <div class="sandbox-title">
+            <span>⚡ Live Testbed: Prover, Bundle Check, Self-Checks &amp; CFG Inspector</span>
+            <span class="sandbox-badge">zk-hyperVM 0.9.0 engine</span>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-dim); font-family: var(--mono);">The real prover compiled to WebAssembly (1.9 MB, runs in a background worker). It runs guest programs, proves and checks them, tests a changed proof, runs the built-in self-checks (they test this program, not a processor), and disassembles x86-64 and EVM code. The certificate is a checksum, not a signature.</div>
+        </div>
+        <div class="sandbox-controls" id="zk-mode-controls" style="margin-bottom: 8px;">
+          <button class="btn-sample" data-zk-mode="prove" style="border-color: var(--primary); color: var(--primary);" onclick="setZkMode('prove')">Mode 1: Prove &amp; Verify (IVC + LogUp)</button>
+          <button class="btn-sample" data-zk-mode="trace_attest" onclick="setZkMode('trace_attest')">Mode 2: Trace Replay, Attestation &amp; Tamper Check</button>
+          <button class="btn-sample" data-zk-mode="audit" onclick="setZkMode('audit')">Mode 3: Self-Checks + SARIF 2.1.0</button>
+          <button class="btn-sample" data-zk-mode="inspect" onclick="setZkMode('inspect')">Mode 4: x86-64 / EVM CFG Inspector</button>
+        </div>
+        <div class="sandbox-controls">
+          <button class="btn-sample" onclick="loadZkTest('memory')">Sample: Memory through EPT + exits</button>
+          <button class="btn-sample" onclick="loadZkTest('exits')">Sample: CPUID and hypercall exits</button>
+          <button class="btn-sample" onclick="loadZkTest('virtio')">Sample: MSR write + VirtIO kicks</button>
+          <button class="btn-sample" onclick="loadZkTest('inspect_x86')">Sample: x86-64 diamond CFG (hex)</button>
+          <button class="btn-sample" onclick="loadZkTest('inspect_evm')">Sample: EVM bytecode lift (hex)</button>
+          <label class="btn-sample">Iterations <input id="zk-iterations" type="number" min="1" max="16" value="4" style="width:3.5em"></label>
+        </div>
+        <textarea id="zk-input" class="sandbox-editor" placeholder="Guest program (movimm, add, sub, load, store, cpuid, vmcall, hlt, movcr, rdmsr, wrmsr, kick) or hex bytes for Mode 4 CFG Inspector." spellcheck="false"></textarea>
+        <button class="btn-run-sandbox" onclick="runZkSandbox()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Run zk-HyperVM 0.9.0 WebAssembly Engine
+        </button>
+        <div id="zk-output" class="sandbox-output">Pick a mode and sample above, then run. Every proof, attestation seal, SARIF check, and CFG runs locally inside zkhypervm.wasm 0.9.0.</div>
+      </div>
+
+      <div class="cta-row">
+        <div style="font-size: 0.84rem; color: var(--text-dim); font-family: var(--mono);">
+          Artifact: <code style="color: #38bdf8;">zk-hyperVM-0.9.1.tar.gz</code> &bull; Rust source code and browser workbench
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <a href="https://7497950237241.gumroad.com/l/dlanpu" target="_blank" class="btn-gumroad-checkout">
+            Purchase zk-HyperVM License ($8.99) &rarr;
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PRODUCT 6: MEDCRYPTO ==================== -->
+    <section id="medcrypto" class="product-section">
+      <div class="product-header">
+        <div>
+          <span class="card-badge">FEDERATED HEALTHCARE PRIVACY</span>
+          <h2 class="prod-title" style="margin-top: 8px;">MedCrypto Suite</h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+            Joint statistics across hospitals on encrypted records (v0.9.0). Research software, not a medical device.
+          </p>
+        </div>
+        <div class="prod-price-tag">
+          <span class="prod-price">$8.99</span>
+          <span class="prod-price-sub">Perpetual Commercial License</span>
+        </div>
+      </div>
+
+      <p style="color: var(--text); font-size: 0.95rem; line-height: 1.7; margin-bottom: 16px;">
+        Hospitals compute counts, means and variances over their patients together. Each one reads its own HL7 FHIR R4 data, encrypts it, and sends only ciphertexts; a set number of hospitals must cooperate to open the totals. Signatures combine ML-DSA-65 with Ed25519, and range proofs rest on SHA-256 alone. What it does not stop: a hospital entering believable but false data, enough hospitals working together to decrypt everything, or comparing the results of overlapping studies. It has not been audited, and using it does not make anyone HIPAA or GDPR compliant. <strong>Important: do not use 0.7.0 or older with real data. They could replace some patient readings with fixed values, and shared decryption did not protect the key.</strong>
+      </p>
+
+      <!-- INTERACTIVE TESTBED -->
+      <div class="sandbox-box">
+        <div class="sandbox-header">
+          <div class="sandbox-title">
+            <span>⚡ Interactive Testbed: RNS-CKKS, RNS-BFV Exact, FIPS 204 ML-DSA-65 &amp; SHA-256 Range Proof</span>
+            <span class="sandbox-badge">medcrypto-fhe &amp; medcrypto-pq 0.8.0 compiled to WebAssembly</span>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-dim); font-family: var(--mono);">Pure-Rust wasm32</div>
+        </div>
+        <div class="sandbox-controls">
+          <button class="btn-sample" onclick="loadMedTest('hba1c')">Cohort 1: 3-Hospital CKKS HbA1c</button>
+          <button class="btn-sample" onclick="loadMedTest('oncology')">Cohort 2: Oncology CKKS Variance</button>
+          <button class="btn-sample" onclick="loadMedTest('bfv_exact')">Exact 3: RNS-BFV Integer Sums</button>
+          <button class="btn-sample" onclick="loadMedTest('pq_sign')">PQ 4: ML-DSA-65 + Ed25519 Hybrid Sign</button>
+          <button class="btn-sample" onclick="loadMedTest('zkproof')">Proof 5: SHA-256 Lab Range ZKP</button>
+        </div>
+        <textarea id="med-input" class="sandbox-editor" placeholder="Enter JSON cohort values, BFV integer batch, ML-DSA-65 hybrid sign request, or range proof request..."></textarea>
+        <button class="btn-run-sandbox" onclick="runMedSandbox()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Run Cryptographic Pipeline in WebAssembly
+        </button>
+        <div id="med-output" class="sandbox-output">[MEDCRYPTO] Ready. Select a CKKS cohort, BFV exact integer sum, ML-DSA-65 hybrid signature, or SHA-256 range proof above (loads medcrypto-fhe + medcrypto-pq 0.8.0 WebAssembly on first run).</div>
+      </div>
+
+      <div class="cta-row">
+        <div style="font-size: 0.84rem; color: var(--text-dim); font-family: var(--mono);">
+          Artifact: <code style="color: #38bdf8;">medcrypto-0.9.0.tar.gz</code> &bull; Rust source code, programs and Wasm component
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <a href="https://7497950237241.gumroad.com/l/llpvi" target="_blank" class="btn-gumroad-checkout">
+            Purchase MedCrypto License ($8.99) &rarr;
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PRODUCT 7: RUSTY CHAIN KIT ==================== -->
+    <section id="rusty-chain-kit" class="product-section">
+      <div class="product-header">
+        <div>
+          <span class="card-badge">EVM VISUAL FORENSICS &amp; FUZZING</span>
+          <h2 class="prod-title" style="margin-top: 8px;">Rusty Chain Kit</h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+            Ethereum developer toolkit: upgrade checks, assertion proofs, transaction traces and fund flow.
+          </p>
+        </div>
+        <div class="prod-price-tag">
+          <span class="prod-price">$8.99</span>
+          <span class="prod-price-sub">Perpetual Commercial License</span>
+        </div>
+      </div>
+
+      <p style="color: var(--text); font-size: 0.95rem; line-height: 1.7; margin-bottom: 16px;">
+        A Rust command line tool (<code>para</code> / <code>rusty-chain-kit</code>, <code>v0.7.1</code>) with a local dashboard. It compares storage layouts before an upgrade, proves assertions with solc's model checker and Z3, runs Foundry fuzz and invariant tests, checks account proofs against a state root you supply, and reads traces and transfers from your RPC endpoint. It also handles EIP-7702 / ERC-4337 data, bytecode analysis, ERC-7201 slots and revert decoding. Versions before 0.7.0 printed results for several commands that they had not computed: do not rely on those. Some commands need other installed tools, and there is no MEV engine.
+      </p>
+
+      <!-- INTERACTIVE LIVE WASM TESTBED -->
+      <div class="sandbox-box">
+        <div class="sandbox-header">
+          <div class="sandbox-title">
+            <span>⚡ Live Testbed: EVM Bytecode, Storage &amp; Revert Autopsy Engine</span>
+            <span class="sandbox-badge">rusty-chain-kit 0.5.0 WASM</span>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-dim); font-family: var(--mono);">Real rusty-chain-kit Rust modules (bytecode.rs + evmole 0.10.1, storage.rs, trace.rs) compiled to WebAssembly. Zero private source exposed.</div>
+        </div>
+        <div class="sandbox-controls" id="chain-mode-bar">
+          <button class="btn-sample" id="chain-tab-bytecode" onclick="setChainMode('bytecode')" style="border-color: #38bdf8; color: #f8fafc;">01: Bytecode, Standards &amp; Security</button>
+          <button class="btn-sample" id="chain-tab-storage" onclick="setChainMode('storage')">02: Storage Packing, Diff &amp; ERC-7201</button>
+          <button class="btn-sample" id="chain-tab-autopsy" onclick="setChainMode('autopsy')">03: Revert Autopsy &amp; Custom Errors</button>
+        </div>
+        <div class="sandbox-controls" id="chain-presets-bytecode">
+          <button class="btn-sample" onclick="loadChainTest('token')">ERC-20 Token (solc 0.8.26)</button>
+          <button class="btn-sample" onclick="loadChainTest('vault')">ETH Vault (CALL + SSTORE)</button>
+          <button class="btn-sample" onclick="loadChainTest('clone')">EIP-1167 Minimal Proxy</button>
+          <button class="btn-sample" onclick="loadChainTest('eip7702')">EIP-7702 Delegated Account</button>
+          <button class="btn-sample" onclick="loadChainTest('metamorphic')">Metamorphic CREATE2+SELFDESTRUCT</button>
+        </div>
+        <div class="sandbox-controls" id="chain-presets-storage" style="display:none;">
+          <button class="btn-sample" onclick="loadChainTest('pack_opt')">Unpacked Vault (Bin-Pack + ERC-7201)</button>
+          <button class="btn-sample" onclick="loadChainTest('upgrade_collision')">Faulty Proxy Upgrade (SlotShift + TypeMutation)</button>
+          <button class="btn-sample" onclick="loadChainTest('upgrade_safe')">Safe Append-Only Proxy Upgrade</button>
+        </div>
+        <div class="sandbox-controls" id="chain-presets-autopsy" style="display:none;">
+          <button class="btn-sample" onclick="loadChainTest('err_erc20')">ERC20InsufficientBalance</button>
+          <button class="btn-sample" onclick="loadChainTest('err_access')">AccessControlUnauthorizedAccount</button>
+          <button class="btn-sample" onclick="loadChainTest('err_erc4626')">ERC4626ExceededMaxDeposit</button>
+          <button class="btn-sample" onclick="loadChainTest('err_panic')">Solidity Panic(0x11) Overflow</button>
+        </div>
+        <textarea id="chain-input" class="sandbox-editor" placeholder="Deployed runtime bytecode (0x6080...), Solidity contract(s) separated by ---V2---, or revert hex data" spellcheck="false"></textarea>
+        <button class="btn-run-sandbox" onclick="runChainSandbox()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span id="chain-run-label">Inspect Bytecode (WASM)</span>
+        </button>
+        <div id="chain-output" class="sandbox-output">Pick a mode and preset, then run. Bytecode ABI/standards/security, storage packing/collisions/ERC-7201, and revert autopsy all execute locally in WebAssembly.</div>
+      </div>
+
+      <div class="cta-row">
+        <div style="font-size: 0.84rem; color: var(--text-dim); font-family: var(--mono);">
+          Artifact: <code style="color: #38bdf8;">rusty-chain-kit-0.7.1.tar.gz</code> &bull; Rust source code
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <a href="https://7497950237241.gumroad.com/l/znvck" target="_blank" class="btn-gumroad-checkout">
+            Purchase Rusty Chain Kit License ($8.99) &rarr;
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="border-top: 1px solid var(--surface-border); padding: 40px 0; text-align: center; color: var(--text-dim); font-size: 0.85rem;">
+      <p style="margin-bottom: 8px;">&copy; 2026 Aether Systems &amp; Research Lab &bull; Engineered by Jeong Hoon (Jeffrey) Kim</p>
+      <p style="font-family: var(--mono); font-size: 0.76rem;">All interactive sandboxes run 100% client-side in WebAssembly/JavaScript. Zero proprietary code leaves your browser.</p>
+    </div>
+  </footer>
+
+  <script>
+    // --- PRESET TEST VECTORS & SANDBOX LOGIC ---
+
+    // 1. Sentinel Kit (v1.5.0 Multi-Tool Engine: 02-drift-sentinel, 06-local-redactor, 01-matrix-pruner)
+    let sentinelMode = 'drift';
+    const sentinelPresets = {
+      lock: "ALTER TABLE users ADD COLUMN phone_number VARCHAR(32) NOT NULL;",
+      unique: "SET lock_timeout = '3s';\nALTER TABLE users ADD CONSTRAINT uq_users_email UNIQUE (email);\nALTER TABLE users ALTER COLUMN email SET NOT NULL;",
+      maint: "SET lock_timeout = '3s';\nVACUUM FULL orders;\nALTER TABLE users RENAME COLUMN bio TO profile_summary;",
+      rewrite: "ALTER TABLE audit_records ADD COLUMN event_uuid UUID DEFAULT gen_random_uuid();",
+      index: "CREATE INDEX idx_orders_user ON orders (user_id);",
+      safe: "SET lock_timeout = '3s';\nALTER TABLE users ADD CONSTRAINT chk_users_email_nn CHECK (email IS NOT NULL) NOT VALID;\nALTER TABLE users VALIDATE CONSTRAINT chk_users_email_nn;\nALTER TABLE users ALTER COLUMN email SET NOT NULL;\nALTER TABLE users ADD CONSTRAINT uq_users_email UNIQUE USING INDEX idx_users_email;",
+      hipaa: "Patient Intake Summary\nSSN: 123-45-6789 | DOB: 1984-07-19 | MRN: MRN-88412A\nAttending Provider NPI: 1234567893 (ISO 80840 Luhn valid)\nInvalid Typos (must NOT match): NPI 1234567890, SSN 666-12-3456\nContact: elena.vance@clinic.example / (512) 555-0148",
+      pci: "Settlement Batch #4092\nCard PAN: 4111-1111-1111-1111 (CVV: 482) -> Luhn valid\nCorrupted PAN typo: 4111-1111-1111-1112 (must NOT redact)\nACH Routing ABA: 021000021 | IBAN: DE89370400440532013000",
+      legal: "Tax Workpaper — Case No. 1:25-cv-04821\nTaxpayer ITIN: 912-70-4321 | Corporate EIN: 94-3124567\nCounsel Contact: counsel@firm.example | Client: ACME-994102",
+      monorepo: "packages/core-crypto/src/hmac.ts\npackages/core-crypto/test/hmac.test.ts",
+      docs: "README.md\ndocs/architecture-and-internals.md",
+      lockfile: "packages/auth/src/session.ts\npnpm-lock.yaml"
+    };
+
+    const sentinelDemoPackages = [
+      { name: '@acme/core-crypto', path: 'packages/core-crypto', dependencies: [] },
+      { name: '@acme/auth', path: 'packages/auth', dependencies: ['@acme/core-crypto'] },
+      { name: '@acme/api', path: 'packages/api', dependencies: ['@acme/auth'] },
+      { name: '@acme/billing', path: 'packages/billing', dependencies: [] },
+      { name: '@acme/reporting', path: 'packages/reporting', dependencies: ['@acme/billing'] }
+    ];
+
+    const sentinelDemoMatrix = sentinelDemoPackages.flatMap((pkg) => {
+      const slug = pkg.name.replace('@acme/', '');
+      return [
+        { id: slug + '-linux-x64-unit', os: 'linux', arch: 'x64', runtime: '22', suite: 'unit', targetPackage: pkg.name, estimatedMinutes: 6, variables: { os: 'ubuntu-latest', node: 22, pkg: pkg.name } },
+        { id: slug + '-macos-arm64-unit', os: 'macos', arch: 'arm64', runtime: '22', suite: 'unit', targetPackage: pkg.name, estimatedMinutes: 8, variables: { os: 'macos-14', node: 22, pkg: pkg.name } },
+        { id: slug + '-windows-x64-unit', os: 'windows', arch: 'x64', runtime: '22', suite: 'unit', targetPackage: pkg.name, estimatedMinutes: 10, variables: { os: 'windows-latest', node: 22, pkg: pkg.name } }
+      ];
+    });
+
+    function setSentinelMode(mode) {
+      sentinelMode = mode;
+      ['drift', 'redact', 'prune'].forEach((m) => {
+        const tab = document.getElementById('sentinel-tab-' + m);
+        const bar = document.getElementById('sentinel-presets-' + m);
+        if (tab) {
+          tab.style.borderColor = m === mode ? '#38bdf8' : '';
+          tab.style.color = m === mode ? '#f8fafc' : '';
+        }
+        if (bar) bar.style.display = m === mode ? 'flex' : 'none';
+      });
+      document.getElementById('sentinel-pg-wrap').style.display = mode === 'drift' ? 'inline-flex' : 'none';
+      document.getElementById('sentinel-pack-wrap').style.display = mode === 'redact' ? 'inline-flex' : 'none';
+      const labels = {
+        drift: 'Run Local Preflight Evaluation',
+        redact: 'Run Offline PII Redaction',
+        prune: 'Compute Pruned CI Matrix'
+      };
+      document.getElementById('sentinel-run-label').textContent = labels[mode];
+      const defaults = { drift: 'unique', redact: 'hipaa', prune: 'monorepo' };
+      loadSentinelTest(defaults[mode]);
+    }
+
+    function loadSentinelTest(k) {
+      if (['hipaa', 'pci', 'legal'].includes(k) && sentinelMode !== 'redact') {
+        sentinelMode = 'redact';
+      } else if (['monorepo', 'docs', 'lockfile'].includes(k) && sentinelMode !== 'prune') {
+        sentinelMode = 'prune';
+      } else if (['lock', 'unique', 'maint', 'rewrite', 'index', 'safe'].includes(k) && sentinelMode !== 'drift') {
+        sentinelMode = 'drift';
+      }
+      document.getElementById('sentinel-input').value = sentinelPresets[k];
+    }
+
+    let sentinelEngine = null;
+    async function runSentinelSandbox() {
+      const out = document.getElementById('sentinel-output');
+      const raw = document.getElementById('sentinel-input').value;
+      if (!raw.trim()) { out.textContent = 'Paste input or pick a sample preset first.'; return; }
+      try {
+        if (!sentinelEngine) sentinelEngine = await import('./testbeds/sentinel/sentinel.mjs');
+
+        if (sentinelMode === 'drift') {
+          const { report, plan, sarif } = sentinelEngine.analyze(raw, Number(document.getElementById('sentinel-pg').value));
+          const sarifCount = sarif && sarif.runs && sarif.runs[0] ? sarif.runs[0].results.length : 0;
+          const lines = [
+            'Severity ' + report.severity + ' (exit code ' + report.exitCode + ') · ' + report.statementCount + ' statement(s) · PostgreSQL ' + report.engineVersion + ' · SARIF 2.1.0 results: ' + sarifCount,
+            ''
+          ];
+          for (const st of report.statements) lines.push('  [' + st.lockMode + '] ' + (st.statement.sql || '').replace(/\s+/g, ' ').slice(0, 110));
+          lines.push('');
+          if (!report.hazards.length) lines.push('No lock hazards found.');
+          for (const h of report.hazards) {
+            lines.push(h.severity + '  ' + h.code + '  line ' + h.line + (h.tableName ? '  table ' + h.tableName : '') + (h.columnName ? '.' + h.columnName : ''));
+            lines.push('  ' + h.message);
+            lines.push('  Fix: ' + h.remediation, '');
+          }
+          if (plan && plan.hasHazards && plan.renderedSql) lines.push('Safe zero-downtime rollout plan:', plan.renderedSql);
+          out.textContent = lines.join('\n');
+          return;
+        }
+
+        if (sentinelMode === 'redact') {
+          const pack = document.getElementById('sentinel-pack').value;
+          const { result, sarif, packs } = sentinelEngine.redact(raw, pack, 'strict');
+          const counts = Object.entries(result.categoryCounts || {}).map(([k, v]) => k + '=' + v).join(', ') || 'none';
+          const sarifCount = sarif && sarif.runs && sarif.runs[0] ? sarif.runs[0].results.length : 0;
+          const lines = [
+            '06-local-redactor 1.5.0 · Packs: [' + packs.join(', ') + '] · Total redactions: ' + result.totalRedactions + ' (' + counts + ') · Zero-plaintext SARIF results: ' + sarifCount,
+            '',
+            '--- Redacted Output ---',
+            result.redactedText,
+            '',
+            '--- Detected Spans (Zero-Plaintext Audit Trail) ---',
+            ...result.spans.map((sp) => '  [' + sp.category + '] rule=' + sp.ruleId + ' offset=' + sp.start + '..' + sp.end + ' (' + (sp.end - sp.start) + ' chars) -> ' + sp.replacement)
+          ];
+          out.textContent = lines.join('\n');
+          return;
+        }
+
+        const changedFiles = raw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+        const { plan, ghaMatrix } = sentinelEngine.prune(changedFiles, sentinelDemoMatrix, sentinelDemoPackages);
+        const lines = [
+          '01-matrix-pruner 1.5.0 · Change mode: ' + plan.changeMode + ' · Selected: ' + plan.summary.selectedCount + '/' + plan.summary.totalCells + ' cells (pruned ' + (plan.summary.pruneRatio * 100).toFixed(1) + '%)',
+          'Runner minutes saved: ' + plan.summary.savedMinutes.toFixed(1) + ' min · Estimated compute saved: $' + plan.summary.savedCostUsd.toFixed(4) + ' · Anchor: ' + (plan.anchorCellId || 'none'),
+          'Touched packages: ' + (plan.impact.directlyTouchedPackages.join(', ') || 'none') + ' · Transitive: ' + (plan.impact.transitivelyImpactedPackages.join(', ') || 'none'),
+          '',
+          '--- Cell Decisions ---',
+          ...plan.decisions.map((d) => '  [' + d.action.padEnd(4) + '] ' + d.cell.id.padEnd(28) + ' reason=' + d.reason + ' risk=' + d.riskScore.toFixed(3) + ' est=' + d.estimatedMinutes + 'm'),
+          '',
+          '--- GitHub Actions strategy.matrix JSON (--gha-matrix) ---',
+          JSON.stringify({ include: ghaMatrix.include.map((c) => ({ cell_id: c.cell_id, os: c.os, arch: c.arch, target_package: c.target_package })) }, null, 2)
+        ];
+        out.textContent = lines.join('\n');
+      } catch (e) {
+        out.textContent = 'The engine could not run: ' + (e && e.message ? e.message : e);
+      }
+    }
+
+    // 2. Hexane 0.6.0
+    const hexanePresets = {
+      opt_demo: {
+        mode: 'compile',
+        code: 'package OptDemo api;\n\nfn Main() -> i32 {\n  var seed: i32 = (6 * 7) + (100 / 25) - (1 << 2);\n  var folded: i32 = (seed + 0) * 1 + (seed * 0);\n  if (10 + 2 == 12) {\n    return folded;\n  } else {\n    var dead1: i32 = 999 * 77;\n    var dead2: i32 = dead1 + 123;\n    return dead2;\n  }\n}'
+      },
+      sieve: {
+        mode: 'compile',
+        code: 'package Math api;\n\nfn CountPrimes(limit: i32) -> i32 {\n  var is_prime: array(bool, 100);\n  var i: i32 = 0;\n  while (i < limit) {\n    is_prime[i] = true;\n    i = i + 1;\n  }\n  var count: i32 = 0;\n  var p: i32 = 2;\n  while (p < limit) {\n    if (is_prime[p]) {\n      count = count + 1;\n      var m: i32 = p * 2;\n      while (m < limit) {\n        is_prime[m] = false;\n        m = m + p;\n      }\n    }\n    p = p + 1;\n  }\n  return count;\n}\n\nfn Run() -> i32 {\n  return CountPrimes(50);\n}'
+      },
+      fib: {
+        mode: 'revirt_zk',
+        code: 'package Algorithms api;\n\nfn Main() -> i32 {\n  var sum: i32 = 0;\n  var i: i32 = 1;\n  while (i <= 10) {\n    sum += (i * 1) + 0;\n    i += 1;\n  }\n  return sum;\n}'
+      },
+      class: {
+        mode: 'compile',
+        code: 'package Geometry api;\n\nclass Vec3 {\n  var x: i32;\n  var y: i32;\n  var z: i32;\n\n  fn Make(x: i32, y: i32, z: i32) -> Vec3 {\n    returned var v: Vec3;\n    v.x = x;\n    v.y = y;\n    v.z = z;\n    return var;\n  }\n\n  fn NormSq(self) -> i32 {\n    return self.x * self.x + self.y * self.y + self.z * self.z;\n  }\n}\n\nfn Run() -> i32 {\n  var v: Vec3 = Vec3.Make(3, 4, 12);\n  return v.NormSq();\n}'
+      },
+      messy: {
+        mode: 'format',
+        code: 'package   MessyStyle   api ;\nvar   Bias : i32 = 10 ;\nfn   Adjust ( x : i32 ) -> i32 {\nvar y:i32=(- -x)+Bias;\nif(y>0){return y;}else if(y==0){return 0;}else{return -y;}\n}'
+      },
+      diag_err: {
+        mode: 'sarif',
+        code: 'package Broken api;\n\nfn CheckTypes(x: i32) -> i32 {\n  var total: i32 = x + undeclared_value;\n  return total;\n}'
+      }
+    };
+
+    let hexaneMode = 'compile';
+    let hexaneWasmPromise = null;
+    async function loadHexaneWasm() {
+      if (!hexaneWasmPromise) {
+        hexaneWasmPromise = (async () => {
+          const mod = await import('./testbeds/hexane/hexane_wasm.js');
+          await mod.default();
+          return mod;
+        })();
+      }
+      return hexaneWasmPromise;
+    }
+
+    function setHexaneMode(mode) {
+      hexaneMode = mode;
+      document.querySelectorAll('#hexane-mode-controls [data-hexane-mode]').forEach((btn) => {
+        const active = btn.getAttribute('data-hexane-mode') === mode;
+        btn.style.borderColor = active ? 'var(--primary)' : '';
+        btn.style.color = active ? 'var(--primary)' : '';
+      });
+    }
+
+    function loadHexaneTest(k) {
+      const preset = hexanePresets[k];
+      if (!preset) return;
+      document.getElementById('hexane-input').value = preset.code;
+      if (preset.mode) setHexaneMode(preset.mode);
+    }
+
+    async function runHexaneSandbox() {
+      const v = document.getElementById('hexane-input').value.trim();
+      const out = document.getElementById('hexane-output');
+      if (!v) {
+        out.textContent = "[ERROR] Input empty. Please select a preset Carbon code sample above.";
+        return;
+      }
+      out.textContent = "[HEXANE] Loading Hexane 0.6.0 WebAssembly module...";
+      try {
+        const mod = await loadHexaneWasm();
+        if (hexaneMode === 'revirt_zk') {
+          out.textContent = mod.revirt_and_zk(v);
+        } else if (hexaneMode === 'sarif') {
+          out.textContent = mod.check_sarif(v);
+        } else if (hexaneMode === 'format') {
+          out.textContent = mod.format_carbon(v);
+        } else {
+          out.textContent = mod.compile_carbon(v);
+        }
+      } catch (err) {
+        hexaneWasmPromise = null;
+        out.textContent = "[HEXANE ERROR] " + (err && err.message ? err.message : String(err));
+      }
+    }
+
+    // 3. REA
+    const reaPresets = {
+      x86: { arch: 'x86_64', base: '1000', hex: '55 48 89 E5 48 83 EC 20 48 89 7D E8 48 8B 45 E8 8B 00 83 C0 01 48 83 C4 20 5D C3' },
+      callgraph: { arch: 'x86_64', base: '401000', hex: '55 48 89 E5 E8 0B 00 00 00 83 C0 01 5D C3 90 90 90 90 90 90 8D 04 37 83 F8 0A 7E 03 83 C0 05 C3' },
+      arm: { arch: 'aarch64', base: '100000', hex: '00 00 01 0B C0 03 5F D6' },
+      riscv: { arch: 'riscv64', base: '10000', hex: '63 84 05 00 33 05 B5 00 67 80 00 00' }
+    };
+
+    function loadReaTest(k) {
+      const p = reaPresets[k];
+      document.getElementById('rea-input').value = p.hex;
+      document.getElementById('rea-arch').value = p.arch;
+      document.getElementById('rea-base').value = p.base;
+    }
+
+    let reaEngine = null;
+    async function runReaSandbox() {
+      const out = document.getElementById('rea-output');
+      out.textContent = 'Loading the REA engine...';
+      try {
+        if (!reaEngine) {
+          const m = await import('./testbeds/rea/rea.js');
+          await m.default({ module_or_path: new URL('./testbeds/rea/rea_bg.wasm', document.baseURI) });
+          reaEngine = m;
+        }
+        out.textContent = reaEngine.analyze(document.getElementById('rea-arch').value, document.getElementById('rea-base').value, document.getElementById('rea-input').value);
+      } catch (e) {
+        out.textContent = 'The engine could not run in this browser: ' + (e && e.message ? e.message : e);
+      }
+    }
+
+    // 4. VMP_DEVIRT (real Rust vmp-devirt + wasm-superopt + iced-x86 WASM & linear MBA)
+    const vmpPresets = {
+      svmp_mba: "svmp:mba",
+      svmp_loop: "svmp:loop",
+      x86_trace: [
+        "r:0x0:0x0:0x0:0x0:0x2a:0x8:0x7000:0x7000:0x0:0x1:0x2:0x0:0xbeef:0x0:0x0:0x0",
+        "i:0x401000:2:4154",
+        "r:0x0:0x0:0x0:0x0:0x2a:0x8:0x7000:0x6ff8:0x0:0x1:0x2:0x0:0xbeef:0x0:0x0:0x0",
+        "i:0x401002:7:48C7C399000000",
+        "r:0x0:0x99:0x0:0x0:0x2a:0x8:0x7000:0x6ff8:0x0:0x1:0x2:0x0:0xbeef:0x0:0x0:0x0",
+        "i:0x401009:1:57",
+        "r:0x0:0x99:0x0:0x0:0x2a:0x8:0x7000:0x6ff0:0x0:0x1:0x2:0x0:0xbeef:0x0:0x0:0x0",
+        "i:0x40100a:3:4D31C0",
+        "mr:0x6ff0:8:0x2a",
+        "r:0x0:0x99:0x0:0x0:0x2a:0x8:0x7000:0x6ff0:0x0:0x1:0x2:0x0:0xbeef:0x0:0x0:0x0",
+        "i:0x40100d:1:58",
+        "r:0x2a:0x99:0x0:0x0:0x2a:0x8:0x7000:0x6ff8:0x0:0x1:0x2:0x0:0xbeef:0x0:0x0:0x0",
+        "i:0x40100e:3:4801F0",
+        "r:0x32:0x99:0x0:0x0:0x2a:0x8:0x7000:0x6ff8:0x0:0x1:0x2:0x0:0xbeef:0x0:0x0:0x0",
+        "i:0x401011:3:4D87CA",
+        "mr:0x6ff8:8:0xbeef",
+        "r:0x32:0x99:0x0:0x0:0x2a:0x8:0x7000:0x6ff8:0x0:0x1:0x2:0x0:0xbeef:0x0:0x0:0x0",
+        "i:0x401014:2:415C"
+      ].join("\n"),
+      mba: "(x ^ y) + 2 * (x & y)",
+      three: "(x & ~y) + (x & y) + 3*z - 2*(z & ~x) - (z & x)*2",
+      opaque: "(x ^ y) + 2*(x & y) - (x + y)",
+      nonlinear: "x*y + (x & y)"
+    };
+
+    function loadVmpTest(k) {
+      document.getElementById('vmp-input').value = vmpPresets[k];
+    }
+
+    let mbaEngine = null;
+    let vmpWasmEngine = null;
+    async function loadVmpWasm() {
+      if (!vmpWasmEngine) {
+        const m = await import('./testbeds/vmp/vmp_devirt.js');
+        await m.default({ module_or_path: new URL('./testbeds/vmp/vmp_devirt_bg.wasm', document.baseURI) });
+        vmpWasmEngine = m;
+      }
+      return vmpWasmEngine;
+    }
+
+    async function runVmpSandbox() {
+      const out = document.getElementById('vmp-output');
+      const raw = document.getElementById('vmp-input').value.trim();
+      try {
+        if (raw.startsWith('svmp:')) {
+          out.textContent = 'Loading vmp-devirt WebAssembly engine...';
+          const eng = await loadVmpWasm();
+          out.textContent = eng.devirtualize_fixture(raw.slice(5).trim());
+        } else if (/^(?:r:|mr:|mw:|i:)/m.test(raw)) {
+          out.textContent = 'Loading vmp-devirt iced-x86 WebAssembly engine...';
+          const eng = await loadVmpWasm();
+          out.textContent = eng.analyze_pin_trace(raw, 'rax');
+        } else {
+          if (!mbaEngine) mbaEngine = await import('./testbeds/mba/mba.mjs');
+          out.textContent = mbaEngine.report(raw);
+        }
+      } catch (e) {
+        out.textContent = 'Could not analyze input: ' + (e && e.message ? e.message : e);
+      }
+    }
+
+    // 5. zk-HyperVM 0.5.0
+    const zkPresets = {
+      memory: {
+        mode: 'prove',
+        code: '# store and load through the guest page tables, with VM exits in between\nmovimm r1, 100\nmovimm r2, 250\nadd r3, r1, r2\nstore r3, [r7+0]\ncpuid\nload r4, [r7+0]\nkick 0\nvmcall\nsub r5, r4, r1\n'
+      },
+      exits: {
+        mode: 'trace_attest',
+        code: '# CPUID and a hypercall both exit to the hypervisor (ideal for trace replay + Keccak256 attestation)\nmovimm r1, 7\nstore r1, [r7+0]\ncpuid\nload r2, [r7+0]\nvmcall\nadd r3, r2, r1\n'
+      },
+      virtio: {
+        mode: 'prove',
+        code: '# write an MSR, notify two virtio queues, read it back, halt\nwrmsr 0x1b, 0xfee00900\nkick 0\nkick 1\nrdmsr 0x1b\nhlt\n'
+      },
+      inspect_x86: {
+        mode: 'inspect',
+        code: '# Raw x86-64 diamond branch (arch=1)\n55 85 ff 74 07 b8 01 00 00 00 eb 05 b8 02 00 00 00 5d c3'
+      },
+      inspect_evm: {
+        mode: 'inspect',
+        code: '# EVM bytecode (0x prefix -> auto-detected as EVM)\n0x600456fe5b600160020160005260206000f3'
+      }
+    };
+
+    let zkMode = 'prove';
+    function setZkMode(mode) {
+      zkMode = mode;
+      document.querySelectorAll('#zk-mode-controls [data-zk-mode]').forEach((btn) => {
+        const active = btn.getAttribute('data-zk-mode') === mode;
+        btn.style.borderColor = active ? 'var(--primary)' : '';
+        btn.style.color = active ? 'var(--primary)' : '';
+      });
+    }
+
+    function loadZkTest(k) {
+      const p = zkPresets[k];
+      if (!p) return;
+      document.getElementById('zk-input').value = p.code;
+      if (p.mode) setZkMode(p.mode);
+    }
+
+    // The worker answers one request at a time, in order.
+    let zkWorker = null, zkQueue = Promise.resolve();
+    function callZkWorker(msg) {
+      const job = zkQueue.then(() => new Promise((resolve) => {
+        if (!zkWorker) zkWorker = new Worker('../workbench/worker.js');
+        zkWorker.onmessage = ({ data }) => { if ('result' in data) resolve(data.result); };
+        zkWorker.onerror = (e) => { zkWorker = null; resolve({ error: 'the engine stopped: ' + (e.message || 'it could not be loaded') }); };
+        zkWorker.postMessage(msg);
+      }));
+      zkQueue = job;
+      return job;
+    }
+
+    async function runZkSandbox() {
+      const out = document.getElementById('zk-output');
+      const source = document.getElementById('zk-input').value;
+      const iterations = Math.min(16, Math.max(1, Number(document.getElementById('zk-iterations').value) || 1));
+      const t0 = performance.now();
+
+      try {
+        if (zkMode === 'audit') {
+          out.textContent = '[zk-HyperVM 0.9.0] Running the built-in self-checks inside WebAssembly...';
+          const [auditRes, sarifRes] = await Promise.all([
+            callZkWorker({ kind: 'audit' }),
+            callZkWorker({ kind: 'audit_sarif' })
+          ]);
+          const secs = ((performance.now() - t0) / 1000).toFixed(2);
+          if (auditRes.error) { out.textContent = 'Rejected: ' + auditRes.error; return; }
+          const a = auditRes.ok;
+          const lines = [
+            `[zk-HyperVM v${a.version}] Built-in self-checks (${secs} s in WebAssembly)`, `Scope: ${a.scope}`,
+            `Result: ${a.passed_count}/${a.total_count} checks PASSED (all_passed=${a.all_passed})`,
+            '--------------------------------------------------------------------------------'
+          ];
+          for (const c of a.checks) {
+            lines.push(`[${c.passed ? 'PASS' : 'FAIL'}] ${c.category.padEnd(15)} ${c.id} — ${c.detail}`);
+          }
+          if (sarifRes && sarifRes.ok) {
+            lines.push('--------------------------------------------------------------------------------');
+            lines.push(`SARIF 2.1.0 (${sarifRes.ok.runs[0].results.length} results, schema=${sarifRes.ok.$schema}):`);
+            lines.push(JSON.stringify(sarifRes.ok, null, 2));
+          }
+          out.textContent = lines.join('\n');
+          return;
+        }
+
+        if (zkMode === 'inspect') {
+          const cleaned = source.split('\n').filter((l) => !l.trim().startsWith('#')).join(' ').trim();
+          if (!cleaned) { out.textContent = 'Rejected: empty input for CFG Inspector.'; return; }
+          out.textContent = '[zk-HyperVM 0.9.0] Disassembling & lifting CFG inside WebAssembly...';
+          let bytes, architecture;
+          if (/^0x[0-9a-fA-F\s]+$/.test(cleaned)) {
+            bytes = new TextEncoder().encode(cleaned.replace(/\s+/g, ''));
+            architecture = 0;
+          } else {
+            const hex = cleaned.replace(/[^0-9a-fA-F]/g, '');
+            if (hex.length < 2 || hex.length % 2 !== 0) {
+              out.textContent = 'Rejected: enter hex bytes (e.g. 55 85 ff ...) or 0x-prefixed EVM bytecode.';
+              return;
+            }
+            bytes = new Uint8Array(hex.length / 2);
+            for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+            architecture = 1;
+          }
+          const res = await callZkWorker({ kind: 'inspect', file: bytes, architecture });
+          const secs = ((performance.now() - t0) / 1000).toFixed(2);
+          if (res.error) { out.textContent = 'Rejected: ' + res.error; return; }
+          const r = res.ok;
+          out.textContent = [
+            `[zk-HyperVM 0.9.0 Inspector] ${r.format} (${r.architecture}) — ${r.blocks.length} basic block(s), entry=${r.entry} (${secs} s)`,
+            '--------------------------------------------------------------------------------',
+            JSON.stringify(r, null, 2)
+          ].join('\n');
+          return;
+        }
+
+        if (zkMode === 'trace_attest') {
+          if (!source.trim()) { out.textContent = 'Rejected: select a guest program sample first.'; return; }
+          out.textContent = '[zk-HyperVM 0.9.0] Executing, exporting ExecutionTrace, replaying, sealing AttestationCertificate & running tamper check...';
+          const traceRes = await callZkWorker({ kind: 'prove_trace', source, iterations: Math.min(iterations, 4) });
+          if (traceRes.error) { out.textContent = 'Rejected: ' + traceRes.error; return; }
+          const trace = traceRes.ok;
+          const [verifyRes, certRes] = await Promise.all([
+            callZkWorker({ kind: 'verify_trace', trace }),
+            callZkWorker({ kind: 'attest_trace', trace })
+          ]);
+          const tampered = structuredClone(trace);
+          if (tampered.logup_ledger && tampered.logup_ledger.hpa_demands && tampered.logup_ledger.hpa_demands.length > 0) {
+            tampered.logup_ledger.hpa_demands[0].val ^= 1;
+          } else if (tampered.steps && tampered.steps.length > 0) {
+            tampered.steps[0].commitment_digest = '0'.repeat(64);
+          }
+          const tamperRes = await callZkWorker({ kind: 'verify_trace', trace: tampered });
+          const secs = ((performance.now() - t0) / 1000).toFixed(2);
+          if (verifyRes.error || certRes.error) {
+            out.textContent = 'Verification failed: ' + (verifyRes.error || certRes.error);
+            return;
+          }
+          const c = certRes.ok;
+          out.textContent = [
+            `[zk-HyperVM v${c.zkhypervm_version}] Offline Trace Replay & AttestationCertificate (${secs} s in WebAssembly)`,
+            `Genuine Trace Replay  : VALID (folded_steps=${c.folded_steps}, LogUp balanced=${c.logup_summary.balanced})`,
+            `Attestation Seal      : ${c.certificate_digest}`,
+            `Transcript Digest     : ${c.transcript_digest}`,
+            `Commitment Root       : ${c.commitment_root}`,
+            tamperRes.error ? `Live 1-Bit Tamper Test: REJECTED as expected -> ${tamperRes.error}` : 'Live 1-Bit Tamper Test: FAILED, the changed proof was ACCEPTED',
+            '--------------------------------------------------------------------------------',
+            'COMPACT ATTESTATION CERTIFICATE JSON (< 1 KB):',
+            JSON.stringify(c, null, 2)
+          ].join('\n');
+          return;
+        }
+
+        // Default Mode 1: Prove & Verify
+        if (!source.trim()) { out.textContent = 'Rejected: select a guest program sample first.'; return; }
+        out.textContent = 'Proving inside zkhypervm.wasm 0.9.0...';
+        const r = await callZkWorker({ kind: 'prove', source, iterations });
+        const secs = ((performance.now() - t0) / 1000).toFixed(2);
+        if (r.error) { out.textContent = 'Rejected: ' + r.error; return; }
+        const o = r.ok;
+        out.textContent = [
+          (o.verified ? 'VERIFIED by the decider' : 'NOT verified: ' + o.verification_error) + ' in ' + secs + ' s on this device',
+          'Guest steps ' + o.steps + ', folded steps ' + o.folded_steps + ' (ALU ' + o.alu_steps + ', memory ' + o.memory_steps + ', mediation ' + o.mediation_steps + ')',
+          'VM entries/exits ' + o.vm_entries + '/' + o.vm_exits + ', TLB hits/misses ' + o.tlb_hits + '/' + o.tlb_misses + ', virtio events ' + o.virtio_events + ', LogUp balanced ' + o.logup_balanced,
+          'Commitment root    ' + o.commitment_root,
+          'Transcript digest  ' + o.transcript_digest,
+          '',
+          JSON.stringify(o, null, 2)
+        ].join('\n');
+      } catch (err) {
+        out.textContent = '[zk-HyperVM ERROR] ' + (err && err.message ? err.message : String(err));
+      }
+    }
+
+    // 6. MedCrypto
+    const medPresets = {
+      hba1c: JSON.stringify({
+        mode: "aggregate",
+        metric: "LOINC 4548-4 Hemoglobin A1c (%)",
+        threshold_k: 2,
+        hospitals: [
+          { name: "Hospital_A", values: [6.4, 7.1, 8.2, 6.8, 7.5] },
+          { name: "Hospital_B", values: [5.9, 6.5, 7.8, 9.1, 7.2, 6.7] },
+          { name: "Hospital_C", values: [7.0, 6.2, 8.5, 7.4] }
+        ]
+      }, null, 2),
+      oncology: JSON.stringify({
+        mode: "aggregate",
+        metric: "5-Year Progression-Free Survival (months)",
+        threshold_k: 2,
+        hospitals: [
+          { name: "Clinic_1", values: [42.5, 58.0, 60.0, 31.2, 49.8] },
+          { name: "Clinic_2", values: [54.0, 60.0, 38.4, 46.1, 51.5] }
+        ]
+      }, null, 2),
+      bfv_exact: JSON.stringify({
+        mode: "bfv_exact",
+        study: "Event counts at three sites (invented numbers)",
+        plain_bits: 24,
+        weights: [3, 5, 2, 7],
+        bias: 10,
+        sites: [
+          { name: "Site_A", counts: [14, 8, 22, 5] },
+          { name: "Site_B", counts: [19, 11, 17, 6] },
+          { name: "Site_C", counts: [12, 9, 25, 4] }
+        ]
+      }, null, 2),
+      pq_sign: JSON.stringify({
+        mode: "pq_sign",
+        context: "medcrypto-demo",
+        payload: "study=hba1c-2026Q4;cohort_n=1500;mean=7.106;min_cell_size=11;quorum=2-of-3"
+      }, null, 2),
+      zkproof: JSON.stringify({
+        mode: "range_proof",
+        biomarker: "HbA1c x10 (4.0%..14.0%)",
+        value: 71,
+        min: 40,
+        max: 140
+      }, null, 2)
+    };
+
+    let medWasmPromise = null;
+    async function loadMedWasm() {
+      if (!medWasmPromise) {
+        medWasmPromise = (async () => {
+          const mod = await import('./testbeds/medcrypto/medcrypto_wasm.js');
+          await mod.default();
+          return mod;
+        })();
+      }
+      return medWasmPromise;
+    }
+
+    function loadMedTest(k) {
+      document.getElementById('med-input').value = medPresets[k];
+    }
+
+    async function runMedSandbox() {
+      const v = document.getElementById('med-input').value.trim();
+      const out = document.getElementById('med-output');
+      if (!v) {
+        out.textContent = "[ERROR] Input empty. Please select a cohort or range proof preset above.";
+        return;
+      }
+      out.textContent = "[MEDCRYPTO] Loading medcrypto-fhe + medcrypto-pq 0.8.0 WebAssembly...";
+      try {
+        const mod = await loadMedWasm();
+        const seed = new Uint8Array(32);
+        crypto.getRandomValues(seed);
+        out.textContent = mod.run_medcrypto(v, seed);
+      } catch (err) {
+        medWasmPromise = null;
+        out.textContent = "[MEDCRYPTO ERROR] " + (err && err.message ? err.message : String(err));
+      }
+    }
+
+    // 7. Rusty Chain Kit (v0.5.0 WASM Multi-Tool Workbench)
+    let chainMode = 'bytecode';
+    const chainPresets = {
+      token: '0x608060405234801561000f575f80fd5b5060043610610060575f3560e01c8063095ea7b31461006457806318160ddd1461008c57806323b872dd146100a357806370a08231146100b6578063a9059cbb146100d5578063dd62ed3e146100e8575b5f80fd5b61007761007236600461024f565b610112565b60405190151581526020015b60405180910390f35b61009560025481565b604051908152602001610083565b6100776100b1366004610277565b61013f565b6100956100c43660046102b1565b5f6020819052908152604090205481565b6100776100e336600461024f565b6101da565b6100956100f63660046102d1565b600160209081525f928352604080842090915290825290205481565b335f9081526001602081815260408084206001600160a01b03871685529091529091208290555b92915050565b6001600160a01b0383165f908152600160209081526040808320338452909152812080548391908390610173908490610316565b90915550506001600160a01b0384165f908152602081905260408120805484929061019f908490610316565b90915550506001600160a01b0383165f90815260208190526040812080548492906101cb908490610329565b90915550600195945050505050565b335f908152602081905260408120805483919083906101fa908490610316565b90915550506001600160a01b0383165f9081526020819052604081208054849290610226908490610329565b909155506001949350505050565b80356001600160a01b038116811461024a575f80fd5b919050565b5f8060408385031215610260575f80fd5b61026983610234565b946020939093013593505050565b5f805f60608486031215610289575f80fd5b61029284610234565b92506102a060208501610234565b929592945050506040919091013590565b5f602082840312156102c1575f80fd5b6102ca82610234565b9392505050565b5f80604083850312156102e2575f80fd5b6102eb83610234565b91506102f960208401610234565b90509250929050565b634e487b7160e01b5f52601160045260245ffd5b8181038181111561013957610139610302565b808201808211156101395761013961030256',
+      vault: '0x608060405260043610610033575f3560e01c806327e235e3146100375780633ccfd60b14610074578063d0e30db01461008a575b5f80fd5b348015610042575f80fd5b50610062610051366004610126565b5f6020819052908152604090205481565b60405190815260200160405180910390f35b34801561007f575f80fd5b50610088610092565b005b610088610101565b335f818152602081905260408082205490519192918381818185875af1925050503d805f81146100dd576040519150601f19603f3d011682016040523d82523d5f602084013e6100e2565b606091505b50509050806100ef575f80fd5b50335f90815260208190526040812055565b335f908152602081905260408120805434929061011f908490610153565b9091555050565b5f60208284031215610136575f80fd5b81356001600160a01b038116811461014c575f80fd5b9392505050565b8082018082111561017257634e487b7160e01b5f52601160045260245ffd5b9291505056',
+      clone: '0x363d3d373d3d3d363d73bebebebebebebebebebebebebebebebebebebebe5af43d82803e903d91602b57fd5bf3',
+      eip7702: '0xef0100d8da6bf26964af9d7eed9e03e53415d37aa96045',
+      metamorphic: '0x323b425d005bf5ff',
+      pack_opt: '// ERC7201: example.main\ncontract UnpackedVault {\n    bool public paused;\n    uint256 public totalSupply;\n    address public owner;\n    uint256[4] private __gap;\n    uint8 public decimals;\n    uint64 public unlockAt;\n}',
+      upgrade_collision: '// ERC7201: aether.vault.v2\ncontract VaultV1 {\n    address public owner;\n    uint256 public totalDeposits;\n    bool public paused;\n}\n---V2---\ncontract VaultV2 {\n    address public guardian;\n    address public owner;\n    uint128 public totalDeposits;\n    bool public paused;\n}',
+      upgrade_safe: '// ERC7201: aether.vault.v2\ncontract VaultV1 {\n    address public owner;\n    uint256 public totalDeposits;\n}\n---V2---\ncontract VaultV2 {\n    address public owner;\n    uint256 public totalDeposits;\n    bool public paused;\n    uint64 public lastRebalance;\n}',
+      err_erc20: '0xe450d38c0000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000006400000000000000000000000000000000000000000000000000000000000000fa',
+      err_access: '0xe2517d3f000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045a49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775',
+      err_erc4626: '0x79012fb2000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000003e800000000000000000000000000000000000000000000000000000000000000fa',
+      err_panic: '0x4e487b710000000000000000000000000000000000000000000000000000000000000011'
+    };
+
+    function setChainMode(mode) {
+      chainMode = mode;
+      ['bytecode', 'storage', 'autopsy'].forEach((m) => {
+        const tab = document.getElementById('chain-tab-' + m);
+        const bar = document.getElementById('chain-presets-' + m);
+        if (tab) {
+          tab.style.borderColor = m === mode ? '#38bdf8' : '';
+          tab.style.color = m === mode ? '#f8fafc' : '';
+        }
+        if (bar) bar.style.display = m === mode ? 'flex' : 'none';
+      });
+      const labels = {
+        bytecode: 'Inspect Bytecode (WASM)',
+        storage: 'Inspect Storage & Packing (WASM)',
+        autopsy: 'Run Revert Autopsy (WASM)'
+      };
+      document.getElementById('chain-run-label').textContent = labels[mode];
+      const defaults = { bytecode: 'token', storage: 'upgrade_collision', autopsy: 'err_access' };
+      loadChainTest(defaults[mode]);
+    }
+
+    function loadChainTest(k) {
+      if (['pack_opt', 'upgrade_collision', 'upgrade_safe'].includes(k) && chainMode !== 'storage') {
+        chainMode = 'storage';
+      } else if (k.startsWith('err_') && chainMode !== 'autopsy') {
+        chainMode = 'autopsy';
+      } else if (['token', 'vault', 'clone', 'eip7702', 'metamorphic'].includes(k) && chainMode !== 'bytecode') {
+        chainMode = 'bytecode';
+      }
+      document.getElementById('chain-input').value = chainPresets[k];
+    }
+
+    // Well-known 4-byte selectors (keccak256 of the signature, first four bytes).
+    const knownSelectors = {
+      '0xa9059cbb': 'transfer(address,uint256)', '0x095ea7b3': 'approve(address,uint256)', '0x23b872dd': 'transferFrom(address,address,uint256)',
+      '0x70a08231': 'balanceOf(address)', '0xdd62ed3e': 'allowance(address,address)', '0x18160ddd': 'totalSupply()',
+      '0x06fdde03': 'name()', '0x95d89b41': 'symbol()', '0x313ce567': 'decimals()', '0x8da5cb5b': 'owner()',
+      '0xf2fde38b': 'transferOwnership(address)', '0x715018a6': 'renounceOwnership()', '0x3659cfe6': 'upgradeTo(address)',
+      '0x4f1ef286': 'upgradeToAndCall(address,bytes)', '0xd0e30db0': 'deposit()', '0x2e1a7d4d': 'withdraw(uint256)',
+      '0x3ccfd60b': 'withdraw()', '0x27e235e3': 'balances(address)', '0x40c10f19': 'mint(address,uint256)', '0x42966c68': 'burn(uint256)'
+    };
+
+    let chainEngine = null;
+    async function runChainSandbox() {
+      const out = document.getElementById('chain-output');
+      const raw = document.getElementById('chain-input').value;
+      if (!raw.trim()) { out.textContent = 'Pick a preset or paste input first.'; return; }
+      try {
+        if (!chainEngine) {
+          const m = await import('./testbeds/chain/chain.js');
+          await m.default({ module_or_path: new URL('./testbeds/chain/chain_bg.wasm', document.baseURI) });
+          chainEngine = m;
+        }
+
+        if (chainMode === 'bytecode') {
+          const r = JSON.parse(chainEngine.analyze(raw));
+          if (r.error) { out.textContent = 'Rejected: ' + r.error; return; }
+          const stds = (r.standards && r.standards.length) ? r.standards.join(', ') : 'none detected';
+          const lines = [
+            r.bytes + ' bytes · ' + r.cfg.total_instructions + ' insns · ' + r.cfg.blocks.length + ' CFG blocks (' + r.cfg.terminal_blocks + ' terminal, ' + r.unreachable_blocks + ' unreachable) · risk ' + r.security.risk_score + '/100 · SARIF results: ' + r.sarif_count,
+            'Standards fingerprinted: ' + stds,
+            'Proxy: ' + (r.proxy.is_proxy ? r.proxy.kind + ' -> ' + r.proxy.details : 'no (' + r.proxy.details + ')'),
+            ''
+          ];
+          if (r.security.findings.length) {
+            lines.push('Static bytecode security findings (' + r.security.findings.length + '):');
+            for (const f of r.security.findings) lines.push('  [' + f.severity.toUpperCase() + '] ' + f.rule_id + ' (' + f.opcode + ' @ pc 0x' + f.pc.toString(16).padStart(4, '0') + '): ' + f.message);
+            lines.push('');
+          }
+          lines.push('Functions recovered from dispatcher (' + r.functions.length + '):');
+          for (const f of r.functions) {
+            const known = knownSelectors[f.selector];
+            lines.push('  ' + f.selector + '  ' + f.state_mutability.padEnd(10) + ' ' + (known ? known : (f.signature || '').replace(/^function_[0-9a-f]+/, '<unknown>')));
+          }
+          if (!r.functions.length) lines.push('  none found');
+          out.textContent = lines.join('\n');
+          return;
+        }
+
+        if (chainMode === 'storage') {
+          const nsMatch = /\/\/\s*ERC7201:\s*([^\s\r\n]+)/i.exec(raw);
+          const ns = nsMatch ? nsMatch[1] : 'example.main';
+          const parts = raw.split(/---V2---/i);
+          const r = JSON.parse(chainEngine.inspect_storage_source(parts[0] || '', parts[1] || '', ns));
+          if (r.error) { out.textContent = 'Rejected: ' + r.error; return; }
+          const lines = [
+            'Contract: ' + r.layout.contract_name + ' · Slots used: ' + r.layout.total_slots_used + ' · Wasted bytes in packed slots: ' + r.layout.wasted_bytes_in_packed_slots,
+            'Bin-Packing Optimizer (FFD): ' + r.packing.original_slots + ' -> ' + r.packing.optimized_slots + ' slots (saves ' + r.packing.slots_saved + ' slot(s), ~' + r.packing.estimated_sstore_gas_saved + ' cold SSTORE gas)'
+          ];
+          if (r.erc7201) lines.push('ERC-7201 (' + r.erc7201.namespace + '): ' + r.erc7201.slot);
+          lines.push('', 'State layout:');
+          for (const s of r.layout.slots) lines.push('  slot ' + String(s.slot).padStart(2) + ' +' + String(s.offset).padStart(2) + 'B  ' + (s.type_name + ' ' + s.var_name).padEnd(32) + ' (' + s.size_bytes + 'B)');
+          if (r.upgrade) {
+            lines.push('', 'Upgrade Diff (' + r.upgrade.contract_v1 + ' -> ' + r.upgrade.contract_v2 + '): ' + (r.upgrade.is_safe_to_upgrade ? 'SAFE (append-only)' : 'UNSAFE COLLISION DETECTED') + ' · SARIF results: ' + r.sarif_count);
+            for (const c of r.upgrade.collisions) lines.push('  [COLLISION] ' + c.type + ': ' + JSON.stringify(c.details));
+            for (const rec of r.upgrade.recommendations) lines.push('  Hint: ' + rec);
+          }
+          out.textContent = lines.join('\n');
+          return;
+        }
+
+        const r = JSON.parse(chainEngine.autopsy_revert_hex(raw.trim(), 48210n));
+        const lines = [
+          'Error Class: ' + r.error_type + ' · ' + r.error_name,
+          'Decoded Detail: ' + (r.message || 'none'),
+          'Failing Opcode: ' + (r.failing_opcode || 'REVERT') + ' · Gas Consumed: ' + r.gas_consumed,
+          'Remediation: ' + r.remedy_hint
+        ];
+        out.textContent = lines.join('\n');
+      } catch (e) {
+        out.textContent = 'The WASM engine could not run: ' + (e && e.message ? e.message : e);
+      }
+    }
+  </script>
+
+<script>
+// Opens and closes the in-page Aether HyperOffice trial (the iframe loads only when opened).
+function toggleAetherTrial() {
+  var box = document.getElementById('aether-trial-container');
+  var btn = document.getElementById('btn-toggle-aether-trial');
+  var frame = document.getElementById('aether-frame');
+  if (!box) return;
+  var open = box.style.display === 'none' || box.style.display === '';
+  box.style.display = open ? 'block' : 'none';
+  if (btn) btn.textContent = open ? '체험 닫기 · Close' : 'Try 해보실래요?';
+  if (open && frame && !frame.dataset.loaded) { frame.dataset.loaded = '1'; frame.src = frame.getAttribute('src'); }
+  if (open) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+</script>
+</body>
+</html>

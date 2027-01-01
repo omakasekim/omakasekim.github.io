@@ -1,0 +1,127 @@
+{
+  "$schema": "https://omakasekim.github.io/schemas/release-manifest.v1.json",
+  "updated_at": "2026-12-24T00:00:00Z",
+  "organization_id": "9ebf8af0-a566-4fa7-8869-07fff0b13c7a",
+  "products": {
+    "sentinel-kit": {
+      "name": "Sentinel Kit",
+      "latest_version": "2.3.0",
+      "major_version": 2,
+      "release_date": "2026-12-24",
+      "price": "$8.99",
+      "polar_checkout_url": "https://7497950237241.gumroad.com/l/cnogyy",
+      "download_url": "https://7497950237241.gumroad.com/l/cnogyy",
+      "changelog": "The license key that Gumroad gives every buyer now starts the program; build servers need one too. New license terms: commercial work on all your computers is included.",
+      "min_license_version": "1.0.0",
+      "gumroad_checkout_url": "https://7497950237241.gumroad.com/l/cnogyy"
+    },
+    "hexane": {
+      "name": "Hexane / Carbonation",
+      "latest_version": "0.10.0",
+      "major_version": 0,
+      "release_date": "2026-12-24",
+      "price": "$8.99",
+      "polar_checkout_url": "https://7497950237241.gumroad.com/l/cvjce",
+      "download_url": "https://7497950237241.gumroad.com/l/cvjce",
+      "changelog": "The license key that Gumroad gives every buyer now starts the program; build servers need one too. New license terms: commercial work on all your computers is included.",
+      "min_license_version": "1.0.0",
+      "gumroad_checkout_url": "https://7497950237241.gumroad.com/l/cvjce"
+    },
+    "medcrypto": {
+      "name": "MedCrypto Suite",
+      "latest_version": "0.9.0",
+      "major_version": 0,
+      "release_date": "2026-12-24",
+      "price": "$8.99",
+      "polar_checkout_url": "https://7497950237241.gumroad.com/l/llpvi",
+      "download_url": "https://7497950237241.gumroad.com/l/llpvi",
+      "changelog": "The license key that Gumroad gives every buyer now starts the program; build servers need one too. New license terms: commercial work on all your computers is included. Not a medical device, not audited.",
+      "min_license_version": "1.0.0",
+      "gumroad_checkout_url": "https://7497950237241.gumroad.com/l/llpvi"
+    },
+    "vmp-devirt": {
+      "name": "VMP_DEVIRT",
+      "latest_version": "1.5.1",
+      "major_version": 1,
+      "release_date": "2026-12-24",
+      "price": "$12.99",
+      "polar_checkout_url": "https://7497950237241.gumroad.com/l/bndufv",
+      "download_url": "https://7497950237241.gumroad.com/l/bndufv",
+      "changelog": "New license terms: commercial work on all your computers is included. The program itself is unchanged.",
+      "min_license_version": "1.0.0",
+      "gumroad_checkout_url": "https://7497950237241.gumroad.com/l/bndufv"
+    },
+    "zk-hypervm": {
+      "name": "zk-HyperVM",
+      "latest_version": "0.9.1",
+      "major_version": 0,
+      "release_date": "2026-12-24",
+      "price": "$8.99",
+      "polar_checkout_url": "https://7497950237241.gumroad.com/l/dlanpu",
+      "download_url": "https://7497950237241.gumroad.com/l/dlanpu",
+      "changelog": "New license terms: commercial work on all your computers is included. The program itself is unchanged.",
+      "min_license_version": "1.0.0",
+      "gumroad_checkout_url": "https://7497950237241.gumroad.com/l/dlanpu"
+    },
+    "rusty-chain-kit": {
+      "name": "Rusty Chain Kit",
+      "latest_version": "0.7.1",
+      "major_version": 0,
+      "release_date": "2026-12-24",
+      "price": "$8.99",
+      "polar_checkout_url": "https://7497950237241.gumroad.com/l/znvck",
+      "download_url": "https://7497950237241.gumroad.com/l/znvck",
+      "changelog": "New license terms: commercial work on all your computers is included. The program itself is unchanged.",
+      "min_license_version": "0.1.0",
+      "gumroad_checkout_url": "https://7497950237241.gumroad.com/l/znvck"
+    },
+    "security-bundle": {
+      "name": "Aether Complete Security & Toolchain Bundle",
+      "latest_version": "2026.12",
+      "major_version": 2026,
+      "release_date": "2026-12-24",
+      "price": "$39.99",
+      "polar_checkout_url": "https://7497950237241.gumroad.com/l/xcnjz",
+      "download_url": "https://7497950237241.gumroad.com/l/xcnjz",
+      "changelog": "Complete commercial suite: Sentinel Kit, Hexane, REA 7.2, MedCrypto, VMP_DEVIRT, zk-HyperVM, and Rusty Chain Kit.",
+      "min_license_version": "1.0.0",
+      "gumroad_checkout_url": "https://7497950237241.gumroad.com/l/xcnjz"
+    },
+    "rea": {
+      "name": "REA by omakasekim",
+      "latest_version": "7.2.1",
+      "major_version": 7,
+      "release_date": "2026-12-24",
+      "price": "$8.99",
+      "polar_checkout_url": "https://7497950237241.gumroad.com/l/hyyezm",
+      "download_url": "https://7497950237241.gumroad.com/l/hyyezm",
+      "changelog": "Native RISC-V decoding and pseudo-C, offline evidence-ledger verification, AArch64 and PLT fixes.",
+      "min_license_version": "7.0.0",
+      "gumroad_checkout_url": "https://7497950237241.gumroad.com/l/hyyezm"
+    },
+    "aether": {
+      "name": "Aether Sovereign Desktop Pro",
+      "latest_version": "0.1.2",
+      "major_version": 0,
+      "release_date": "2026-11-09",
+      "price": "$3.99",
+      "polar_checkout_url": "https://7497950237241.gumroad.com/l/vgmjtb",
+      "download_url": "https://7497950237241.gumroad.com/l/vgmjtb",
+      "changelog": "Native Sovereign Document Subsystem: In-process Korean HWP3-5, HWPX, DOCX, XLSX, PPTX, and PDF parsing with OCR on HWPX and PDF, lossless HWPX roundtrip form-filling, PII redaction, semantic diffing, and RAG chunking.",
+      "min_license_version": "0.1.0",
+      "gumroad_checkout_url": "https://7497950237241.gumroad.com/l/vgmjtb"
+    },
+    "jadeite": {
+      "name": "Jadeite — 3D Surgical Anatomy & Clinical Simulation Board",
+      "latest_version": "0.6.0",
+      "major_version": 0,
+      "release_date": "2026-12-24",
+      "price": "$8.99",
+      "polar_checkout_url": "https://7497950237241.gumroad.com/l/bqlvjw",
+      "download_url": "",
+      "changelog": "175 named surgeries on one 3D reference body, a simulated operating room, and a report of what was done and measured. Speech and sketch recognition run on the device. Not a medical device.",
+      "min_license_version": "0.0.1",
+      "gumroad_checkout_url": "https://7497950237241.gumroad.com/l/bqlvjw"
+    }
+  }
+}
