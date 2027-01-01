@@ -1230,9 +1230,10 @@ Guest program (emulated, one step at a time)
         <div class="sandbox-header">
           <div class="sandbox-title">
             <span>⚡ Live Testbed: Prover, Bundle Check, Self-Checks &amp; CFG Inspector</span>
-            <span class="sandbox-badge">zk-hyperVM 0.9.0 engine</span>
+            <span class="sandbox-badge">zk-HyperVM 0.9.0 engine</span>
           </div>
-          <div style="font-size: 0.78rem; color: var(--text-dim); font-family: var(--mono);">The real prover compiled to WebAssembly (1.9 MB, runs in a background worker). It runs guest programs, proves and checks them, tests a changed proof, runs the built-in self-checks (they test this program, not a processor), and disassembles x86-64 and EVM code. The certificate is a checksum, not a signature.</div>
+          <div style="font-size: 0.78rem; color: var(--text-dim); font-family: var(--mono);">The real prover compiled to WebAssembly (1.9 MB, runs in a background worker). It runs guest programs, proves and checks them, tests a changed proof, runs the built-in self-checks (they test this program, not a processor), and disassembles x86-64 and EVM code. The certificate is a checksum, not a signature. A Mode 2 trace shows its reader the memory values the run used, their addresses and the final registers. Version 0.9.1 changed only the license terms, so this is the same engine.</div>
+          <a href="../hyperkvm-demo/" class="btn-sample" style="display: inline-block; margin-top: 8px; text-decoration: none;">See how it works: tamper with a run and watch it get caught &rarr;</a>
         </div>
         <div class="sandbox-controls" id="zk-mode-controls" style="margin-bottom: 8px;">
           <button class="btn-sample" data-zk-mode="prove" style="border-color: var(--primary); color: var(--primary);" onclick="setZkMode('prove')">Mode 1: Prove &amp; Verify (IVC + LogUp)</button>
@@ -1719,7 +1720,7 @@ Guest program (emulated, one step at a time)
       }
     }
 
-    // 5. zk-HyperVM 0.5.0
+    // 5. zk-HyperVM (engine 0.9.0)
     const zkPresets = {
       memory: {
         mode: 'prove',
@@ -1764,13 +1765,43 @@ Guest program (emulated, one step at a time)
     let zkWorker = null, zkQueue = Promise.resolve();
     function callZkWorker(msg) {
       const job = zkQueue.then(() => new Promise((resolve) => {
-        if (!zkWorker) zkWorker = new Worker('../workbench/worker.js');
+        if (!zkWorker) zkWorker = new Worker('../workbench/worker.js?v=2');
         zkWorker.onmessage = ({ data }) => { if ('result' in data) resolve(data.result); };
         zkWorker.onerror = (e) => { zkWorker = null; resolve({ error: 'the engine stopped: ' + (e.message || 'it could not be loaded') }); };
         zkWorker.postMessage(msg);
       }));
       zkQueue = job;
       return job;
+    }
+
+    // The trace stays the engine's own JSON text. Parsing it would round 64-bit numbers
+    // above 2^53 and break an honest proof, so the bit is flipped in the text itself.
+    function flipTraceBit(trace) {
+      const value = /("hpa_demands":\[\{[^{}]*?"val":)(\d+)/;
+      if (value.test(trace)) {
+        return {
+          what: 'a value read from or written to memory',
+          refusedBy: /^LogUp bus verification failed/,
+          trace: trace.replace(value, (_, before, v) => before + (BigInt(v) ^ 1n))
+        };
+      }
+      const digest = /("commitment_digest":"[0-9a-f]*)([0-9a-f])"/;
+      if (digest.test(trace)) {
+        return {
+          what: 'the digest of step 0',
+          refusedBy: /commitment digest mismatch/,
+          trace: trace.replace(digest, (_, before, d) => before + (parseInt(d, 16) ^ 1).toString(16) + '"')
+        };
+      }
+      return null;
+    }
+
+    // A refusal counts only when it comes from the check that covers the changed bit.
+    function tamperVerdict(change, result) {
+      if (!change) return 'NOT RUN, this trace has nothing to change';
+      if (!result.error) return `FAILED, a trace with one bit changed in ${change.what} was ACCEPTED`;
+      if (!change.refusedBy.test(result.error)) return `INCONCLUSIVE, refused for another reason -> ${result.error}`;
+      return `REJECTED as expected, one bit changed in ${change.what} -> ${result.error}`;
     }
 
     async function runZkSandbox() {
@@ -1846,18 +1877,13 @@ Guest program (emulated, one step at a time)
             callZkWorker({ kind: 'verify_trace', trace }),
             callZkWorker({ kind: 'attest_trace', trace })
           ]);
-          const tampered = structuredClone(trace);
-          if (tampered.logup_ledger && tampered.logup_ledger.hpa_demands && tampered.logup_ledger.hpa_demands.length > 0) {
-            tampered.logup_ledger.hpa_demands[0].val ^= 1;
-          } else if (tampered.steps && tampered.steps.length > 0) {
-            tampered.steps[0].commitment_digest = '0'.repeat(64);
-          }
-          const tamperRes = await callZkWorker({ kind: 'verify_trace', trace: tampered });
-          const secs = ((performance.now() - t0) / 1000).toFixed(2);
           if (verifyRes.error || certRes.error) {
             out.textContent = 'Verification failed: ' + (verifyRes.error || certRes.error);
             return;
           }
+          const change = flipTraceBit(trace);
+          const tamperRes = change && await callZkWorker({ kind: 'verify_trace', trace: change.trace });
+          const secs = ((performance.now() - t0) / 1000).toFixed(2);
           const c = certRes.ok;
           out.textContent = [
             `[zk-HyperVM v${c.zkhypervm_version}] Offline Trace Replay & AttestationCertificate (${secs} s in WebAssembly)`,
@@ -1865,7 +1891,7 @@ Guest program (emulated, one step at a time)
             `Attestation Seal      : ${c.certificate_digest}`,
             `Transcript Digest     : ${c.transcript_digest}`,
             `Commitment Root       : ${c.commitment_root}`,
-            tamperRes.error ? `Live 1-Bit Tamper Test: REJECTED as expected -> ${tamperRes.error}` : 'Live 1-Bit Tamper Test: FAILED, the changed proof was ACCEPTED',
+            `Live 1-Bit Tamper Test: ${tamperVerdict(change, tamperRes)}`,
             '--------------------------------------------------------------------------------',
             'COMPACT ATTESTATION CERTIFICATE JSON (< 1 KB):',
             JSON.stringify(c, null, 2)

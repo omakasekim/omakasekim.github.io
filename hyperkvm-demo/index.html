@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>zk-HyperKVM walkthrough</title>
+<meta name="description" content="Pick a small program, tamper with the record of its run and see which check catches it. An illustration of how zk-HyperKVM works.">
+<meta name="engine" content="../workbench/worker.js?v=2">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#101418;--soft:#4d555d;--band:#f1f1ef;--line:#c9ccce;--deep:#101418;--deepink:#fff;--deepsoft:#b9c0c6;--deepline:#3b444c;--yes:#ffd84a;--yesink:#101418;--no:#c4231a;--noink:#fff;--host:#2b333a;--hostink:#fff;--mark:#ffd84a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101418;--ink:#f3f4f5;--soft:#b3bbc2;--band:#191f25;--line:#3f4850;--deep:#1f262d;--deepink:#fff;--deepsoft:#bcc4ca;--deepline:#465059;--no:#d8392f;--host:#56626d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101418;--ink:#f3f4f5;--soft:#b3bbc2;--band:#191f25;--line:#3f4850;--deep:#1f262d;--deepink:#fff;--deepsoft:#bcc4ca;--deepline:#465059;--no:#d8392f;--host:#56626d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+section,footer{padding:clamp(32px,5vw,68px) max(16px,calc((100vw - 1160px)/2))}
+h1,h2,h3,p,ul,ol{margin:0}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;letter-spacing:-.02em;max-width:17ch}
+h2{font-size:clamp(27px,3.6vw,38px);line-height:1.1;font-weight:800;letter-spacing:-.015em;max-width:24ch}
+h3{font-size:18px;line-height:1.3;font-weight:700}
+p{max-width:68ch}
+code,.num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.94em;overflow-wrap:anywhere}
+.nb{white-space:nowrap}
+:lang(ko){word-break:keep-all;overflow-wrap:break-word}
+.lang{margin-bottom:26px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#real{margin-top:36px;padding-top:22px;border-top:1.5px solid var(--ink)}
+#realout{margin-top:14px}
+#realout table{border-collapse:collapse;width:100%;max-width:560px;margin-top:12px}
+#realout th,#realout td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line);font-size:15px}
+#realout td+td,#realout th+th{text-align:right;font-variant-numeric:tabular-nums}
+.lead{font-size:18px;margin-top:16px}
+.small{font-size:14px;color:var(--soft)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1.5px solid var(--ink);background:transparent;border-radius:4px;padding:8px 14px;font-weight:600;text-align:left;line-height:1.25}
+button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#top{padding-bottom:28px}
+#bench{padding-top:0}
+.work{display:grid;gap:24px;margin-top:0}
+.work h3{margin-bottom:10px}
+.pick{display:grid;gap:22px;align-content:start}
+#verdict{background:var(--yes);color:var(--yesink);padding:22px;border-radius:4px}
+#verdict.no{background:var(--no);color:var(--noink)}
+#verdict strong.big{display:block;font-size:clamp(32px,4.4vw,46px);line-height:1;font-weight:800;letter-spacing:-.02em}
+#verdict p{margin-top:10px}
+#checks{list-style:none;padding:0;margin-top:16px;border-top:1.5px solid currentColor}
+#checks li{display:grid;grid-template-columns:1fr auto;gap:12px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,currentColor 35%,transparent);font-size:15px}
+#checks b{font-weight:800}
+.tapewrap{margin-top:30px}
+.lane{font-size:14px;font-weight:600;color:var(--soft)}
+#tape{display:grid;grid-template-rows:64px 64px;grid-auto-flow:column;grid-auto-columns:minmax(72px,1fr);gap:3px;overflow-x:auto;padding:5px 3px;margin:4px -3px;scrollbar-width:thin}
+#tape button{display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--ink);border-radius:3px;padding:6px 8px;min-height:0;height:64px;font-size:14px;background:var(--bg);color:var(--ink);grid-row:1}
+#tape button.host{grid-row:2;background:var(--host);color:var(--hostink);border-color:var(--host)}
+#tape button i{font-style:normal;font-size:13px;opacity:.8}
+#tape button.bad{background:var(--no);color:var(--noink);border-color:var(--no)}
+#tape button[aria-current=step]{box-shadow:0 0 0 4px var(--mark);position:relative;z-index:1}
+.detail{display:grid;gap:22px;margin-top:20px}
+.regs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.regs span{border:1px solid var(--line);border-radius:3px;padding:5px 9px;font-size:14px}
+.regs .ch{background:var(--yes);color:#101418;border-color:var(--yes);font-weight:600}
+.rule{margin-top:12px;padding-top:12px;border-top:1.5px solid var(--ink)}
+.deep{background:var(--deep);color:var(--deepink)}
+.deep p.small,.deep .small{color:var(--deepsoft)}
+.deep button{border-color:var(--deepink)}
+.hops{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:3px;margin-top:22px}
+.hops li{background:var(--bg);color:var(--ink);padding:12px 14px}
+.hops li:last-child{background:var(--yes);color:#101418}
+.hops b{display:block;font-size:20px;font-weight:800;line-height:1.2}
+.hops small{font-size:13.5px}
+#ledgers{margin-top:26px;display:grid;gap:0;border-top:1.5px solid var(--deepink)}
+.led{display:grid;gap:6px 24px;padding:16px 0;border-bottom:1px solid var(--deepline)}
+.led ul{list-style:none;padding:0;font-size:14.5px}
+.led .tot{font-size:22px;font-weight:800;font-family:inherit;font-variant-numeric:tabular-nums;line-height:1.25}
+.led .flag{display:inline-block;padding:2px 9px;border-radius:3px;background:var(--yes);color:#101418;font-weight:700;font-size:14px}
+.led .flag.no{background:var(--no);color:#fff}
+.led h4{margin:0;font-size:13.5px;font-weight:600;color:var(--deepsoft)}
+.two{display:grid;gap:28px;margin-top:26px}
+.sum{font-size:clamp(17px,2.1vw,21px);font-weight:700;line-height:1.5}
+#strip{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-top:10px}
+#strip i{height:17px;background:var(--yes)}
+#strip i.x{background:var(--no)}
+#strip i.at{outline:3px solid var(--ink);outline-offset:0;position:relative;z-index:1}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0;display:block}
+#foldout{padding:16px 18px;border-radius:4px;background:var(--yes);color:#101418;margin-top:16px}
+#foldout.no{background:var(--no);color:#fff}
+#kinds{list-style:none;padding:0;margin-top:14px}
+#kinds li{display:grid;grid-template-columns:minmax(130px,11em) 1fr;gap:12px;align-items:center;padding:5px 0}
+#kinds .bar{display:flex;gap:3px;align-items:center;min-height:20px}
+#kinds .bar i{width:min(26px,18%);height:20px;background:var(--ink)}
+.band{background:var(--band)}
+.cols{display:grid;gap:28px;margin-top:24px}
+.cols ul{padding-left:20px;margin-top:8px}.cols li{margin-top:8px;max-width:60ch}
+.cols h3{font-size:21px}
+footer{border-top:1.5px solid var(--ink)}
+footer ul{padding-left:20px;margin:14px 0 20px}footer li{margin-top:7px;max-width:72ch}
+a{color:inherit;text-underline-offset:3px}
+@media(min-width:860px){
+ .work{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+ .detail{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+ .led{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)}
+ .two,.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
+ #strip{grid-template-columns:repeat(32,1fr)}
+ .hops{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(max-width:600px){#tape{grid-auto-columns:76px}}
+</style></head><body>
+
+<section id="top">
+<div class="row lang" role="group" aria-label="Language / 언어"><button id="en" lang="en">English</button><button id="ko" lang="ko">한국어</button></div>
+<h1 data-t="h1">Catch a virtual machine that lies about its run</h1>
+<p class="lead" data-t="lead">Someone runs a small program in a virtual machine and hands you the record. <span class="nb">zk-HyperKVM</span> is a research design for proving that such a record follows the machine’s rules. Change the record below and see which check catches it.</p>
+<p class="small" style="margin-top:14px" data-t="note">This page is an illustration. It runs simplified checks in your browser, makes no proof and is not the real prover.</p>
+</section>
+
+<section id="bench">
+<div class="work">
+ <div class="pick">
+  <div><h3 id="lp" data-t="pick">1. Pick a program</h3><div class="row" id="progs" role="group" aria-labelledby="lp"></div></div>
+  <div><h3 id="ll" data-t="tamper">2. Keep the record honest, or tamper with it</h3><div class="row" id="lies" role="group" aria-labelledby="ll"></div></div>
+ </div>
+ <div id="verdict"></div><p id="say" class="sr" role="status"></p>
+</div>
+<div class="tapewrap">
+ <h3 data-t="follow">3. Follow the run, one step at a time</h3>
+ <p class="lane" style="margin-top:10px" data-t="guest">Guest program</p>
+ <div id="tape" role="group"></div>
+ <p class="lane" data-t="under">Machinery underneath: hypervisor, page tables, devices</p>
+ <div class="row" style="margin-top:14px"><button id="prev" data-t="prev">Previous</button><button id="play">Play</button><button id="next" data-t="next">Next</button></div>
+</div>
+<div class="detail" id="detail"></div>
+<div id="real" hidden>
+ <h3 data-t="h_real">4. Run this program on the real prover</h3>
+ <p style="margin-top:8px" data-t="real1">The demo prover is a 1.9 MB download and runs in your browser. It proves the honest program, not your tampered record.</p>
+ <button id="prove" style="margin-top:12px" data-t="prove">Run the real prover</button>
+ <div id="realout" role="status"></div>
+</div>
+</section>
+
+<section class="deep" id="ledger">
+<h2 data-t="h_led">Memory claims go into ledgers that must balance</h2>
+<p class="lead" data-t="led1">A guest’s memory address isn’t a real one. The machine looks it up in the guest’s own page tables, and each table it touches has to be looked up in the host’s tables too. That makes five look-ups for one four-level walk.</p>
+<ol class="hops" id="hops"></ol>
+<p style="margin-top:22px" data-t="led2">Steps never vouch for their own look-ups. Each one asks a ledger for an entry, and another part of the run must supply exactly that entry. Every entry becomes one fraction built from random numbers, so each side collapses to a single total. Matching totals mean matching entries, apart from a tiny chance of luck.</p>
+<div id="ledgers"></div>
+<div class="row" style="margin-top:20px"><button id="redraw" data-t="redraw">Draw new random numbers</button></div>
+<p class="small" style="margin-top:12px" data-t="led3">Totals here are remainders modulo 1,000,003. The design calls this a log-derivative lookup, or LogUp. The real random numbers are about 32 bytes long.</p>
+</section>
+
+<section id="fold">
+<h2 data-t="h_fold">Folding turns many step checks into a few</h2>
+<p class="lead" data-t="fold1">Checking a rule for every step on its own would be slow. Folding mixes two checks into one, using a random number drawn after both are fixed. If either was false, the mix is almost surely false as well.</p>
+<div class="two">
+ <div>
+  <h3 data-t="mix">Mix two small checks yourself</h3>
+  <p style="margin-top:8px" data-t="mix1">The two claims are sealed first. Then the random number <code>r</code> is drawn.</p>
+  <div class="row" style="margin-top:14px" role="group"><button id="fh" data-t="both">Both claims true</button><button id="fl" data-t="second">Second claim false</button></div>
+  <p class="sum num" style="margin-top:16px" id="claims"></p>
+  <label for="r" style="font-weight:600;display:block;margin-top:14px"><span data-t="rlabel">Random number r =</span> <span id="rv" class="num"></span></label>
+  <input type="range" id="r" min="1" max="96" step="1">
+  <button id="draw" data-t="drawr">Draw r at random</button>
+  <div id="foldout"></div>
+ </div>
+ <div>
+  <h3 data-t="all96">All 96 possible draws</h3>
+  <div id="strip" aria-hidden="true"></div>
+  <p id="stripnote" style="margin-top:12px"></p>
+  <h3 style="margin-top:30px" id="kt"></h3>
+  <ul id="kinds"></ul>
+  <p class="small" style="margin-top:12px" data-t="kinds1">Each kind of step has its own rule and its own running check. The project’s demo prover, version 0.9.0, splits all three programs on this page the same way.</p>
+ </div>
+</div>
+</section>
+
+<section class="band" id="limits">
+<h2 data-t="h_lim">What an accepted record does and doesn’t tell you</h2>
+<div class="cols">
+ <div><h3 data-t="tells">It tells you</h3><ul>
+  <li data-t="t1">The machine could really get from some starting state to the final registers, one legal step at a time.</li>
+  <li data-t="t2">Every step starts exactly where the one before it ended.</li>
+  <li data-t="t3">The arithmetic, the loads and stores, and the address look-ups are right.</li>
+ </ul></div>
+ <div><h3 data-t="hides">It doesn’t tell you</h3><ul>
+  <li><span data-t="n1">Which program ran.</span> <button id="tryother" style="display:block;margin:8px 0 12px" data-t="runother">Run a different program</button></li>
+  <li data-t="n2">What the registers and memory held at the start.</li>
+  <li data-t="n3">Anything about a physical processor. The current tool emulates its own small machine and doesn’t use the hardware virtualization built into real chips.</li>
+ </ul></div>
+</div>
+</section>
+
+<footer>
+<h2 data-t="h_simp">What this page simplifies</h2>
+<ul>
+ <li data-t="s1"><b>Seals:</b> the real tool locks each step with a cryptographic commitment. This page uses a short checksum, which anyone could forge.</li>
+ <li data-t="s2"><b>Numbers:</b> the arithmetic here is modulo 97 and 1,000,003 so that you can read it. At that size a liar sometimes gets lucky.</li>
+ <li data-t="s3"><b>Openness:</b> you can see every value. This page doesn’t show how the real design hides any of them.</li>
+ <li data-t="s4"><b>Machine:</b> it has 8 registers and 7 of the tool’s 12 instructions. Addresses, page numbers and the hypervisor’s answers are made up.</li>
+ <li data-t="s5"><b>Order:</b> the page walk is drawn just before the first memory access. The real tool may record it elsewhere.</li>
+ <li data-t="s6"><b>Size:</b> folding shortens the last check, but in the current tool the proof and the time to check it still grow with the number of steps.</li>
+</ul>
+<p data-t="end"><span class="nb">zk-HyperKVM</span> is the name of the research, and <span class="nb">zk-HyperVM</span> is the tool built from it. You can run the real prover at <a href="../products/#zk-hypervm">omakasekim.github.io</a>.</p>
+</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hex=n=>'0x'+n.toString(16), clone=o=>JSON.parse(JSON.stringify(o));
+/* ---------- the toy machine ---------- */
+const PTR=0x4010, VPAGE=4, TABLES=[2,3,4,5], DATA=8, HOSTMAP={2:18,3:25,4:31,5:22,6:77,8:40}, WRONGPAGE=41;
+const OFFERED=[0x7000,64], ANSWER=[1,7,12,5];
+const imm=(d,v)=>({op:'imm',d,v}), add=(d,a,b)=>({op:'add',d,a,b}), sub=(d,a,b)=>({op:'sub',d,a,b}), store=s=>({op:'store',s}), load=d=>({op:'load',d});
+const ask={op:'cpuid'}, call={op:'vmcall'}, kick={op:'kick'};
+const PROGS={
+ mem:{code:[imm(1,100),imm(2,250),add(3,1,2),store(3),load(4),sub(5,4,1)],lies:['sum','read','page','drop','final','late','other']},
+ ask:{code:[imm(1,100),ask,add(3,1,2)],lies:['sum','cr3','drop','final','late','other']},
+ all:{code:[imm(1,100),imm(2,250),add(3,1,2),store(3),ask,load(4),kick,call],lies:['sum','read','page','cr3','dev','drop','final','late','other']}
+};
+const LIES=['none','sum','read','page','cr3','dev','drop','final','late','other'];
+const KINDS=['arith','memory','exit','answer','entry','walk','device'];
+const HOSTSIDE=new Set(['exit','answer','entry','walk','device']);
+
+function emulate(code,lie){
+ const s={line:1,r:[0,0,0,0,0,0,0,PTR],cr3:2,mode:'guest'}, steps=[], mem={}, ver={}; let walked=false, used=false;
+ const push=(kind,label,title,data,change)=>{const pre=clone(s);change(s);steps.push({kind,label,title,data,pre,post:clone(s)})};
+ const once=k=>lie===k&&!used&&(used=true);
+ const walk=()=>{if(walked)return;walked=true;
+  const looks=[...TABLES,DATA].map(g=>[g,HOSTMAP[g]]);
+  push('walk','walk',{hex:hex(PTR)},{looks,vpage:VPAGE,hpage:HOSTMAP[DATA]},()=>{})};
+ const access=(write,reg)=>{walk();
+  const hpage=lie==='page'?WRONGPAGE:HOSTMAP[DATA], haddr=hpage*4096+(PTR&4095);
+  let val=write?s.r[reg]:(mem[haddr]??0);
+  if(!write&&once('read'))val=999;
+  if(write)mem[haddr]=val;
+  ver[haddr]=(ver[haddr]??0)+1;
+  push('memory',write?'store':'load',{reg},{write,reg,val,vpage:VPAGE,hpage,haddr,version:ver[haddr]},t=>{if(!write)t.r[reg]=val;t.line++})};
+ const trip=(what,regs)=>{
+  push('exit','exit',{},{what},t=>{t.mode='host'});
+  push('answer','answer',{what},{regs:regs.map(x=>x[0]),vals:regs.map(x=>x[1])},t=>{for(const[i,v]of regs)t.r[i]=v;t.line++;if(once('cr3'))t.cr3=6});
+  push('entry','return',{},{},t=>{t.mode='guest'})};
+ for(const c of code){
+  if(c.op==='imm')push('arith','set',c,c,t=>{t.r[c.d]=c.v;t.line++});
+  else if(c.op==='add'||c.op==='sub'){
+   push('arith',c.op,c,c,t=>{let v=c.op==='add'?t.r[c.a]+t.r[c.b]:t.r[c.a]-t.r[c.b];if(once('sum'))v++;t.r[c.d]=v;t.line++})}
+  else if(c.op==='store')access(true,c.s);
+  else if(c.op==='load')access(false,c.d);
+  else if(c.op==='cpuid')trip('cpuid',ANSWER.map((v,i)=>[i,v]));
+  else if(c.op==='vmcall')trip('vmcall',[[0,0]]);
+  else push('device','device',{},{buf:lie==='dev'?[0x9000,64]:OFFERED.slice()},t=>{t.line++});
+ }
+ return steps;
+}
+const seal=step=>{let h=0x811c9dc5;for(const ch of JSON.stringify([step.kind,step.data,step.pre,step.post])){h^=ch.charCodeAt(0);h=Math.imul(h,0x01000193)>>>0}return h};
+function makeRun(prog,lie){
+ const code=PROGS[prog].code; let steps, seals;
+ if(lie==='other'){const i=code.findIndex(c=>c.op==='add'), honest=emulate(code), made=honest.find(x=>x.data.op==='add').post.r[code[i].d];
+  steps=emulate(code.map((c,j)=>j===i?imm(c.d,made):c))}
+ else if(lie==='late'){seals=emulate(code).map(seal);steps=emulate(code.map((c,j)=>j===0?imm(c.d,c.v+1):c))}
+ else steps=emulate(code,lie);
+ if(lie==='drop'){const k=prog==='ask'?'return':'add';steps.splice(steps.findIndex(x=>x.label===k),1)}
+ const claimed=steps.at(-1).post.r.slice(); if(lie==='final')claimed[3]++;
+ return{prog,lie,steps,seals:seals??steps.map(seal),claimed};
+}
+/* ---------- the checks ---------- */
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function rule(st){
+ const{kind,data:d,pre:a,post:b}=st, moved=a.r.map((v,i)=>v!==b.r[i]?i:-1).filter(i=>i>=0);
+ const only=regs=>moved.every(i=>regs.includes(i)), still=a.cr3===b.cr3&&a.mode===b.mode, next=b.line===a.line+1;
+ if(kind==='arith'){
+  if(d.op==='imm')return{ok:b.r[d.d]===d.v&&only([d.d])&&still&&next,text:['imm',d.d,d.v],found:['imm',d.d,b.r[d.d]]};
+  const x=a.r[d.a],y=a.r[d.b],want=d.op==='add'?x+y:x-y,sg=d.op==='add'?'+':'−';
+  return{ok:b.r[d.d]===want&&only([d.d])&&still&&next,text:['sum',`${x} ${sg} ${y}`,d.d],found:['sum',`${x} ${sg} ${y}`,want,b.r[d.d]]}}
+ if(kind==='memory'){const addr=d.hpage*4096+(a.r[7]&4095);
+  return{ok:d.haddr===addr&&Math.floor(a.r[7]/4096)===d.vpage&&(d.write?d.val===a.r[d.reg]&&!moved.length:b.r[d.reg]===d.val&&only([d.reg]))&&still&&next,text:d.write?['store',d.reg,a.r[d.reg]]:['load',d.reg,d.val],found:['memory']}}
+ if(kind==='exit')return{ok:!moved.length&&a.cr3===b.cr3&&a.line===b.line&&a.mode==='guest'&&b.mode==='host',text:['exit'],found:['exit']};
+ if(kind==='answer')return{ok:only(d.regs)&&d.regs.every((i,k)=>b.r[i]===d.vals[k])&&still&&next&&a.mode==='host',text:['answer',d.regs.length>1],found:['answer',a.cr3,b.cr3]};
+ if(kind==='entry')return{ok:!moved.length&&a.cr3===b.cr3&&a.line===b.line&&a.mode==='host'&&b.mode==='guest',text:['entry'],found:['entry']};
+ if(kind==='walk')return{ok:same(a,b)&&d.looks[0][0]===a.cr3&&d.looks.length===5&&d.looks.at(-1)[1]===d.hpage,text:['walk',a.cr3],found:['walk']};
+ return{ok:!moved.length&&still&&next&&d.buf[1]>0,text:['device'],found:['device']};
+}
+const P=1000003, mod=x=>((x%P)+P)%P;
+const power=(b,e)=>{let r=1;b=mod(b);for(;e;e=Math.floor(e/2)){if(e%2)r=r*b%P;b=b*b%P}return r};
+function ledgers(steps){
+ const mems=steps.filter(s=>s.kind==='memory'), walks=steps.filter(s=>s.kind==='walk'), devs=steps.filter(s=>s.kind==='device'), now={}, count={};
+ return[
+  {id:'tlb',need:mems.map(s=>[s.data.vpage,s.data.hpage]),give:walks.map(s=>[s.data.vpage,s.data.hpage]),times:walks.map(s=>mems.filter(m=>m.data.vpage===s.data.vpage).length)},
+  {id:'ept',need:walks.flatMap(s=>s.data.looks),give:walks.flatMap(s=>s.data.looks.map(l=>[l[0],HOSTMAP[l[0]]]))},
+  {id:'mem',need:mems.map(s=>[s.data.haddr,s.data.version,s.data.val]),
+   give:mems.map(s=>{const a=s.data.haddr;count[a]=(count[a]??0)+1;if(s.data.write)now[a]=s.data.val;return[a,count[a],now[a]??0]})},
+  {id:'dev',need:devs.map(s=>s.data.buf),give:devs.map(()=>OFFERED)}
+ ];
+}
+function total(list,times,beta,gamma){let t=0;list.forEach((e,i)=>{let v=0,b=1;for(const f of e){v=(v+f%P*b)%P;b=b*beta%P}t=(t+(times?.[i]??1)*power(gamma-v,P-2))%P});return t}
+const balance=(L,b,g)=>L.map(l=>{const a=total(l.need,null,b,g),c=total(l.give,l.times,b,g);return{...l,a,c,ok:a===c}});
+function verify(run,b,g){
+ const bad=new Set(), out={};
+ const si=run.steps.findIndex((s,i)=>seal(s)!==run.seals[i]); out.seal={ok:si<0&&run.seals.length===run.steps.length,at:si,why:['seal',si+1]};
+ const rules=run.steps.map(rule), ri=rules.findIndex(r=>!r.ok); out.rules={ok:ri<0,at:ri,why:ri<0?null:['rule',ri+1,rules[ri].found]};
+ let ji=-1,jw=null;for(let i=1;i<run.steps.length;i++){const p=run.steps[i-1].post,q=run.steps[i].pre;if(!same(p,q)){ji=i;
+  const d=p.r.findIndex((v,k)=>v!==q.r[k]);jw=p.mode!==q.mode?['joinMode',i]:d>=0?['joinReg',i,d,p.r[d],q.r[d]]:['join',i];break}}
+ out.join={ok:ji<0,at:ji,why:jw};
+ const L=balance(ledgers(run.steps),b,g), lb=L.find(l=>!l.ok); let li=-1,lw=null;
+ if(lb){const k=lb.need.findIndex((e,i)=>!lb.give.some(x=>same(x,e)));
+  const pool=run.steps.map((s,i)=>[s,i]).filter(([s])=>lb.id==='dev'?s.kind==='device':lb.id==='ept'?s.kind==='walk':s.kind==='memory');li=pool[lb.id==='ept'?0:k]?.[1]??-1;
+  lw=lb.id==='mem'?['mem',li+1,lb.need[k][2],lb.give[k][2]]:lb.id==='tlb'?['tlb',li+1,lb.need[k][1],lb.give[0][1]]:['dev',li+1,hex(lb.need[k][0]),hex(OFFERED[0])]}
+ out.ledger={ok:!lb,at:li,why:lw,list:L};
+ const last=run.steps.at(-1).post.r, fi=last.findIndex((v,i)=>v!==run.claimed[i]); out.final={ok:fi<0,at:fi<0?-1:run.steps.length-1,why:fi<0?null:['final',fi,last[fi],run.claimed[fi]]};
+ const first=['seal','rules','join','ledger','final'].find(k=>!out[k].ok);
+ for(const k of['seal','rules','join','ledger','final'])if(!out[k].ok&&out[k].at>=0)bad.add(out[k].at);
+ return{...out,ok:!first,first,bad};
+}
+/* ---------- folding, modulo 97 ---------- */
+const Q=97,m97=x=>((x%Q)+Q)%Q,LUCKY=37;
+function foldTest(lie,r){const[a1,b1,c1,a2,b2]=[6,7,42,9,5],c2=lie?46:45,e2=a2*b2-c2;
+ const T=m97(a1*b2+a2*b1-c1-c2+(lie?e2*LUCKY:0)), left=m97((a1+r*a2)*(b1+r*b2)), right=m97((1+r)*(c1+r*c2)+r*T);
+ return{T,left,right,ok:left===right}}
+/* ---------- drawing ---------- */
+const CHECKS=['seal','rules','join','ledger','final'];
+const nb=s=>`<span class="nb">${s}</span>`, HOME='<a href="../products/#zk-hypervm">omakasekim.github.io</a>';
+/* every sentence of the page, in both languages */
+const TEXT={
+en:{
+ tab:'zk-HyperKVM walkthrough',play:'Play',pause:'Pause',accepted:'Accepted',rejected:'Rejected',pass:'Pass',fail:'Fail',
+ ok:'All five checks pass, so the final registers can be trusted as the end of a legal run.',
+ okOther:'This is a limit of the design. The steps are legal and the result is the one claimed, so nothing looks wrong.',
+ prog:{mem:'Save a sum and read it back',ask:'Ask the hypervisor a question',all:'All seven kinds of step'},
+ lie:{
+  none:['Keep it honest',''],
+  sum:['Fake a sum','The liar writes down a wrong sum and carries it through the rest of the run.'],
+  read:['Fake a memory read','The liar claims that memory returned 999.'],
+  page:['Use the wrong page','The liar reads and writes a page of host memory that the guest doesn’t own.'],
+  cr3:['Swap the page tables','While answering the guest, the hypervisor quietly points it at other page tables.'],
+  dev:['Reach past a buffer','The device touches memory that the guest never offered it.'],
+  drop:['Delete a step','The liar cuts one step out of the record.'],
+  final:['Claim another result','The record is honest, but the liar announces a different final register.'],
+  late:['Edit it after sealing','After the record was sealed, the liar swapped in the record of another valid run.'],
+  other:['Run a different program','Another program ran and ended with the same registers.']},
+ check:{seal:'Nothing changed after sealing',rules:'Every step follows its rule',join:'Each step starts where the last ended',ledger:'All four ledgers balance',final:'The final registers match the claim'},
+ kind:{arith:'Arithmetic',memory:'Memory access',exit:'Exit to hypervisor',answer:'Hypervisor’s answer',entry:'Return to guest',walk:'Page walk',device:'Device request'},
+ label:{set:c=>'set r'+c.d,add:'add',sub:'sub',store:'store',load:'load',walk:'walk',exit:'exit',answer:'answer',return:'return',device:'device'},
+ title:{set:c=>`Set r${c.d} to ${c.v}`,add:c=>`r${c.d} = r${c.a} + r${c.b}`,sub:c=>`r${c.d} = r${c.a} − r${c.b}`,store:c=>`Store r${c.reg} in memory`,load:c=>`Load r${c.reg} from memory`,walk:c=>`Find the page for address ${c.hex}`,exit:'Hand control to the hypervisor',answer:c=>c.what==='cpuid'?'Answer “what processor is this?”':'Answer the guest’s call',return:'Hand control back to the guest',device:'Let the device use a buffer'},
+ rule:{
+  imm:(r,v)=>`r${r} must become ${v}, and nothing else may change.`,
+  sum:(s,r)=>`${s} must equal the new r${r}, and nothing else may change.`,
+  store:(r,v)=>`The value sent to memory must be r${r}, which is ${v}. The ledgers check the address and the value.`,
+  load:(r,v)=>`r${r} must become the value read, ${v}. Whether memory really held it is for the ledgers to check.`,
+  exit:'Every register must be frozen exactly as the guest left it.',
+  answer:many=>`The hypervisor may write only the answer ${many?'registers r0 to r3':'register r0'}. The page tables must stay as they were.`,
+  entry:'The guest must resume with the registers and the line that the answer left.',
+  walk:p=>`The walk must start at page table ${p}, pass four levels and end at the page it reports. That takes five look-ups.`,
+  device:'The guest’s registers must stay the same. The device ledger checks that the buffer was offered.'},
+ found:{imm:(r,v)=>`r${r} became ${v}`,sum:(s,w,g)=>`${s} is ${w}, but the record says ${g}`,memory:'the value and the register disagree',exit:'the guest’s state changed on the way out',answer:(a,b)=>`the page-table pointer moved from ${a} to ${b}`,entry:'the guest resumed in another state',walk:'the walk starts or ends in the wrong place',device:'the guest’s state changed'},
+ why:{
+  seal:i=>`Step ${i} no longer matches its seal, though the new record is a valid run on its own.`,
+  rule:(i,f)=>`Step ${i} breaks its rule: ${f}.`,
+  joinMode:i=>`Step ${i} leaves the hypervisor in charge, but step ${i+1} starts inside the guest.`,
+  joinReg:(i,r,a,b)=>`Step ${i} ends with r${r} = ${a}, but step ${i+1} starts with r${r} = ${b}.`,
+  join:i=>`Step ${i+1} doesn’t start where step ${i} ended.`,
+  mem:(i,a,b)=>`Step ${i} claims that memory held ${a}, but the history holds ${b}.`,
+  tlb:(i,a,b)=>`Step ${i} uses host page ${a}, but the walk found host page ${b}.`,
+  dev:(i,a,b)=>`Step ${i} uses a buffer at ${a}, but the guest offered one at ${b}.`,
+  final:(r,a,b)=>`The last step ends with r${r} = ${a}, but the liar announces ${b}.`},
+ stepLabel:(i,t,bad)=>`Step ${i}: ${t}${bad?', caught here':''}`,stepOf:(i,n,k)=>`Step ${i} of ${n}: ${k.toLowerCase()}`,
+ ptable:'page table',line:'line',caught:'Caught here.',ruleHead:'The rule for this step',noCause:'This step gives no cause for rejection.',
+ level:n=>`Guest table, level ${n}`,dataPage:'The data page',pageN:n=>`Page ${n}`,isHost:n=>`is host page ${n}`,
+ led:{
+  tlb:['Saved translations','Each memory access asks for its page. One walk can serve many accesses.'],
+  ept:['Host page tables','Each look-up of a walk asks the host’s tables for an entry.'],
+  mem:['Memory contents','Each access asks for the value that the replayed history holds.'],
+  dev:['Device buffers','Each device request asks for a buffer that the guest offered.']},
+ entry:{tlb:e=>`page ${e[0]} is host page ${e[1]}`,ept:e=>`guest page ${e[0]} is host page ${e[1]}`,mem:(e,h)=>`${h(e[0])}, access ${e[1]}: ${e[2]}`,dev:(e,h)=>`${e[1]} bytes at ${h(e[0])}`},
+ times:n=>`, used ${n} times`,nothing:'Nothing',balanced:'Balanced',unbalanced:'Out of balance',empty:'Empty in this program',asked:'Asked for',supplied:'Supplied',
+ inRun:(n,k)=>`In your run: ${n} steps, ${k} running ${k===1?'check':'checks'}`,
+ leaves:n=>` leaves ${n}`,claimed:n=>`The claimed side leaves ${n}`,
+ mixOk:'The mix passes, so both claims stand.',mixLucky:'The mix passes. The liar got lucky.',mixBad:'The mix fails, so at least one claim is false.',
+ strip:(n,r)=>`The false claim fails for ${n} of 96 draws. This liar prepared for r = ${r}, the one draw that lets it through. The real random numbers are about 32 bytes long, so guessing one is hopeless.`,
+ stripOk:'True claims pass for every draw, so an honest run is never rejected by bad luck.',
+ tapeLabel:'Steps of the run',claimLabel:'Second claim',
+ proving:'Loading the prover and proving the run.',realFail:'The real prover couldn’t run here.',noEngine:'its files could not be loaded',
+ realOk:(n,s)=>`The real prover verified its own proof: ${n} folded steps, ${s} s on this device.`,realNo:n=>`The real prover did not verify this run (${n} folded steps).`,
+ col0:'Kind of step',col1:'This page',col2:'Real prover',
+ page:{
+  h1:'Catch a virtual machine that lies about its run',
+  lead:`Someone runs a small program in a virtual machine and hands you the record. ${nb('zk-HyperKVM')} is a research design for proving that such a record follows the machine’s rules. Change the record below and see which check catches it.`,
+  note:'This page is an illustration. It runs simplified checks in your browser, makes no proof and is not the real prover.',
+  pick:'1. Pick a program',tamper:'2. Keep the record honest, or tamper with it',follow:'3. Follow the run, one step at a time',guest:'Guest program',under:'Machinery underneath: hypervisor, page tables, devices',prev:'Previous',next:'Next',
+  h_real:'4. Run this program on the real prover',real1:'The demo prover is a 1.9 MB download and runs in your browser. It proves the honest program, not your tampered record.',prove:'Run the real prover',
+  h_led:'Memory claims go into ledgers that must balance',
+  led1:'A guest’s memory address isn’t a real one. The machine looks it up in the guest’s own page tables, and each table it touches has to be looked up in the host’s tables too. That makes five look-ups for one four-level walk.',
+  led2:'Steps never vouch for their own look-ups. Each one asks a ledger for an entry, and another part of the run must supply exactly that entry. Every entry becomes one fraction built from random numbers, so each side collapses to a single total. Matching totals mean matching entries, apart from a tiny chance of luck.',
+  redraw:'Draw new random numbers',led3:'Totals here are remainders modulo 1,000,003. The design calls this a log-derivative lookup, or LogUp. The real random numbers are about 32 bytes long.',
+  h_fold:'Folding turns many step checks into a few',
+  fold1:'Checking a rule for every step on its own would be slow. Folding mixes two checks into one, using a random number drawn after both are fixed. If either was false, the mix is almost surely false as well.',
+  mix:'Mix two small checks yourself',mix1:'The two claims are sealed first. Then the random number <code>r</code> is drawn.',both:'Both claims true',second:'Second claim false',rlabel:'Random number r =',drawr:'Draw r at random',all96:'All 96 possible draws',
+  kinds1:'Each kind of step has its own rule and its own running check. The project’s demo prover, version 0.9.0, splits all three programs on this page the same way.',
+  h_lim:'What an accepted record does and doesn’t tell you',tells:'It tells you',hides:'It doesn’t tell you',
+  t1:'The machine could really get from some starting state to the final registers, one legal step at a time.',t2:'Every step starts exactly where the one before it ended.',t3:'The arithmetic, the loads and stores, and the address look-ups are right.',
+  n1:'Which program ran.',runother:'Run a different program',n2:'What the registers and memory held at the start.',n3:'Anything about a physical processor. The current tool emulates its own small machine and doesn’t use the hardware virtualization built into real chips.',
+  h_simp:'What this page simplifies',
+  s1:'<b>Seals:</b> the real tool locks each step with a cryptographic commitment. This page uses a short checksum, which anyone could forge.',
+  s2:'<b>Numbers:</b> the arithmetic here is modulo 97 and 1,000,003 so that you can read it. At that size a liar sometimes gets lucky.',
+  s3:'<b>Openness:</b> you can see every value. In the real tool, an exported trace also shows the memory values the run used and its final registers.',
+  s4:'<b>Machine:</b> it has 8 registers and 7 of the tool’s 12 instructions. Addresses, page numbers and the hypervisor’s answers are made up.',
+  s5:'<b>Order:</b> the page walk is drawn just before the first memory access. The real tool may record it elsewhere.',
+  s6:'<b>Size:</b> folding shortens the last check, but in the current tool the proof and the time to check it still grow with the number of steps.',
+  end:`${nb('zk-HyperKVM')} is the name of the research, and ${nb('zk-HyperVM')} is the tool built from it. You can run the real prover at ${HOME}.`}
+},
+ko:{
+ tab:'zk-HyperKVM 둘러보기',play:'재생',pause:'일시정지',accepted:'통과',rejected:'거부',pass:'통과',fail:'실패',
+ ok:'다섯 가지 검사를 모두 통과했으므로, 마지막 레지스터 값은 규칙대로 실행한 결과라고 믿을 수 있습니다.',
+ okOther:'이것은 설계의 한계입니다. 모든 단계가 규칙에 맞고 결과도 주장과 같아서 이상한 점이 드러나지 않습니다.',
+ prog:{mem:'합을 저장했다가 다시 읽기',ask:'하이퍼바이저에게 물어보기',all:'일곱 종류의 단계 모두'},
+ lie:{
+  none:['정직하게 두기',''],
+  sum:['덧셈 결과 속이기','거짓말쟁이가 틀린 합을 적고 남은 실행 내내 그 값을 씁니다.'],
+  read:['메모리 읽기 속이기','거짓말쟁이가 메모리에서 999를 읽었다고 주장합니다.'],
+  page:['엉뚱한 페이지 쓰기','거짓말쟁이가 게스트의 것이 아닌 호스트 메모리 페이지를 읽고 씁니다.'],
+  cr3:['페이지 테이블 바꿔치기','하이퍼바이저가 게스트에게 답하면서 몰래 다른 페이지 테이블을 가리키게 합니다.'],
+  dev:['버퍼 밖 건드리기','장치가 게스트가 내준 적 없는 메모리를 건드립니다.'],
+  drop:['단계 하나 지우기','거짓말쟁이가 기록에서 한 단계를 잘라 냅니다.'],
+  final:['다른 결과 주장하기','기록은 정직하지만, 거짓말쟁이가 마지막 레지스터 값을 다르게 발표합니다.'],
+  late:['봉인한 뒤 고치기','기록을 봉인한 뒤, 거짓말쟁이가 다른 올바른 실행의 기록으로 바꿔 넣었습니다.'],
+  other:['다른 프로그램 실행하기','다른 프로그램을 실행했는데 마지막 레지스터 값이 같습니다.']},
+ check:{seal:'봉인한 뒤 바뀐 것이 없다',rules:'모든 단계가 규칙을 지킨다',join:'각 단계가 앞 단계가 끝난 곳에서 시작한다',ledger:'네 장부가 모두 맞는다',final:'마지막 레지스터가 주장과 같다'},
+ kind:{arith:'산술 연산',memory:'메모리 접근',exit:'하이퍼바이저로 나가기',answer:'하이퍼바이저의 답',entry:'게스트로 돌아가기',walk:'페이지 워크',device:'장치 요청'},
+ label:{set:c=>'r'+c.d+' 설정',add:'덧셈',sub:'뺄셈',store:'저장',load:'읽기',walk:'워크',exit:'나가기',answer:'답',return:'복귀',device:'장치'},
+ title:{set:c=>`r${c.d} 값을 ${c.v}(으)로 설정`,add:c=>`r${c.d} = r${c.a} + r${c.b}`,sub:c=>`r${c.d} = r${c.a} − r${c.b}`,store:c=>`r${c.reg} 값을 메모리에 저장`,load:c=>`메모리에서 r${c.reg} 값 읽기`,walk:c=>`주소 ${c.hex}의 페이지 찾기`,exit:'하이퍼바이저에게 제어 넘기기',answer:c=>c.what==='cpuid'?'“어떤 프로세서인가?”에 답하기':'게스트의 호출에 답하기',return:'게스트에게 제어 돌려주기',device:'장치가 버퍼를 쓰게 하기'},
+ rule:{
+  imm:(r,v)=>`r${r}의 새 값은 ${v}여야 하고, 다른 것은 바뀌면 안 됩니다.`,
+  sum:(s,r)=>`r${r}의 새 값은 ${s}의 결과와 같아야 하고, 다른 것은 바뀌면 안 됩니다.`,
+  store:(r,v)=>`메모리로 보내는 값은 r${r}의 값(${v})과 같아야 합니다. 주소와 값은 장부가 검사합니다.`,
+  load:(r,v)=>`r${r}의 새 값은 읽은 값(${v})과 같아야 합니다. 메모리에 정말 그 값이 있었는지는 장부가 검사합니다.`,
+  exit:'모든 레지스터는 게스트가 남긴 그대로 멈춰 있어야 합니다.',
+  answer:many=>`하이퍼바이저는 답을 담는 레지스터(${many?'r0~r3':'r0'})에만 쓸 수 있습니다. 페이지 테이블은 그대로여야 합니다.`,
+  entry:'게스트는 답이 남긴 레지스터와 줄에서 그대로 다시 시작해야 합니다.',
+  walk:p=>`워크는 페이지 테이블 ${p}에서 시작해 네 단계를 거쳐, 보고한 페이지에서 끝나야 합니다. 조회가 다섯 번 필요합니다.`,
+  device:'게스트의 레지스터는 그대로여야 합니다. 게스트가 내준 버퍼인지는 장치 장부가 검사합니다.'},
+ found:{imm:(r,v)=>`r${r}의 새 값이 ${v}입니다`,sum:(s,w,g)=>`${s}의 결과는 ${w}인데 기록에는 ${g}입니다`,memory:'값과 레지스터가 서로 다릅니다',exit:'나가는 동안 게스트의 상태가 바뀌었습니다',answer:(a,b)=>`페이지 테이블 포인터가 ${a}에서 ${b}(으)로 바뀌었습니다`,entry:'게스트가 다른 상태에서 다시 시작했습니다',walk:'워크의 시작이나 끝이 잘못되었습니다',device:'게스트의 상태가 바뀌었습니다'},
+ why:{
+  seal:i=>`새 기록도 그 자체로는 올바른 실행이지만, ${i}단계가 더는 봉인과 맞지 않습니다.`,
+  rule:(i,f)=>`${i}단계가 규칙을 어겼습니다. ${f}.`,
+  joinMode:i=>`${i}단계는 하이퍼바이저가 제어하는 상태로 끝났는데, ${i+1}단계는 게스트 안에서 시작합니다.`,
+  joinReg:(i,r,a,b)=>`${i}단계는 r${r} = ${a}(으)로 끝났는데, ${i+1}단계는 r${r} = ${b}(으)로 시작합니다.`,
+  join:i=>`${i+1}단계가 ${i}단계가 끝난 곳에서 시작하지 않습니다.`,
+  mem:(i,a,b)=>`${i}단계는 메모리 값이 ${a}(이)라고 주장하지만, 이력에 남은 값은 ${b}입니다.`,
+  tlb:(i,a,b)=>`${i}단계는 호스트 페이지 ${a}번을 쓰지만, 워크가 찾은 것은 ${b}번입니다.`,
+  dev:(i,a,b)=>`${i}단계는 ${a}의 버퍼를 쓰지만, 게스트가 내준 버퍼는 ${b}에 있습니다.`,
+  final:(r,a,b)=>`마지막 단계는 r${r} = ${a}(으)로 끝나지만, 거짓말쟁이가 발표한 값은 ${b}입니다.`},
+ stepLabel:(i,t,bad)=>`${i}단계: ${t}${bad?', 여기서 걸림':''}`,stepOf:(i,n,k)=>`${n}단계 중 ${i}단계: ${k}`,
+ ptable:'페이지 테이블',line:'줄',caught:'여기서 걸렸습니다.',ruleHead:'이 단계의 규칙',noCause:'이 단계에는 거부할 이유가 없습니다.',
+ level:n=>`게스트 테이블 ${n}단계`,dataPage:'데이터 페이지',pageN:n=>`${n}번 페이지`,isHost:n=>`호스트 페이지 ${n}번`,
+ led:{
+  tlb:['저장해 둔 변환','메모리에 접근할 때마다 페이지를 묻습니다. 워크 한 번으로 여러 접근에 답할 수 있습니다.'],
+  ept:['호스트 페이지 테이블','워크가 조회할 때마다 호스트의 테이블에 항목을 묻습니다.'],
+  mem:['메모리 내용','접근할 때마다, 다시 실행해 본 이력에 남은 값을 묻습니다.'],
+  dev:['장치 버퍼','장치가 요청할 때마다 게스트가 내준 버퍼를 묻습니다.']},
+ entry:{tlb:e=>`페이지 ${e[0]} → 호스트 ${e[1]}`,ept:e=>`게스트 페이지 ${e[0]} → 호스트 ${e[1]}`,mem:(e,h)=>`${h(e[0])}, ${e[1]}번째 접근: ${e[2]}`,dev:(e,h)=>`${h(e[0])}부터 ${e[1]}바이트`},
+ times:n=>`, ${n}번 사용`,nothing:'없음',balanced:'맞음',unbalanced:'맞지 않음',empty:'이 프로그램에서는 비어 있음',asked:'물은 것',supplied:'내준 것',
+ inRun:(n,k)=>`지금 실행: ${n}단계, 누적 검사 ${k}개`,
+ leaves:n=>`의 나머지: ${n}`,claimed:n=>`주장한 쪽의 나머지: ${n}`,
+ mixOk:'섞은 검사를 통과했으므로 두 주장 모두 맞습니다.',mixLucky:'섞은 검사를 통과했습니다. 거짓말쟁이가 운이 좋았습니다.',mixBad:'섞은 검사가 실패했으므로 적어도 한 주장은 거짓입니다.',
+ strip:(n,r)=>`거짓 주장은 96번 중 ${n}번 실패합니다. 이 거짓말쟁이는 r = ${r}에 맞춰 준비했고, 그 수가 뽑힐 때만 통과합니다. 실제 난수는 약 32바이트라서 맞힐 가망이 없습니다.`,
+ stripOk:'참인 주장은 어떤 수가 뽑혀도 통과하므로, 정직한 실행이 운이 나빠 거부되는 일은 없습니다.',
+ tapeLabel:'실행 단계',claimLabel:'두 번째 주장',
+ proving:'증명기를 불러와 실행을 증명하고 있습니다.',realFail:'여기서는 실제 증명기를 실행하지 못했습니다.',noEngine:'파일을 불러오지 못했습니다',
+ realOk:(n,s)=>`실제 증명기가 자기 증명을 검증했습니다. 접은 단계 ${n}개, 이 기기에서 ${s}초.`,realNo:n=>`실제 증명기가 이 실행을 검증하지 못했습니다(접은 단계 ${n}개).`,
+ col0:'단계 종류',col1:'이 페이지',col2:'실제 증명기',
+ page:{
+  h1:'실행을 속이는 가상 머신을 잡아 보세요',
+  lead:`누군가 가상 머신에서 작은 프로그램을 실행하고 그 기록을 건넵니다. ${nb('zk-HyperKVM')}은 그런 기록이 머신의 규칙을 따랐음을 증명하는 연구 설계입니다. 아래에서 기록을 바꿔 보고 어떤 검사가 잡아내는지 확인해 보세요.`,
+  note:'이 페이지는 설명용입니다. 브라우저에서 단순하게 만든 검사를 돌릴 뿐, 증명을 만들지 않으며 실제 증명기가 아닙니다.',
+  pick:'1. 프로그램 고르기',tamper:'2. 기록을 정직하게 두거나 조작하기',follow:'3. 실행을 한 단계씩 따라가기',guest:'게스트 프로그램',under:'그 아래에서 움직이는 것들: 하이퍼바이저, 페이지 테이블, 장치',prev:'이전',next:'다음',
+  h_real:'4. 이 프로그램을 실제 증명기로 실행하기',real1:'데모 증명기는 1.9 MB를 내려받아 브라우저에서 실행됩니다. 조작한 기록이 아니라 정직한 프로그램을 증명합니다.',prove:'실제 증명기 실행',
+  h_led:'메모리에 대한 주장은 장부에 적고, 장부는 맞아야 합니다',
+  led1:'게스트가 쓰는 메모리 주소는 진짜 주소가 아닙니다. 머신은 게스트의 페이지 테이블에서 주소를 찾고, 그때 거치는 테이블 하나하나를 다시 호스트의 테이블에서 찾아야 합니다. 그래서 네 단계 워크 한 번에 조회가 다섯 번 필요합니다.',
+  led2:'어떤 단계도 자기 조회를 스스로 보증하지 않습니다. 단계마다 장부에 항목을 묻고, 실행의 다른 부분이 정확히 그 항목을 내주어야 합니다. 항목 하나하나는 난수로 만든 분수가 되어, 양쪽이 각각 합계 하나로 줄어듭니다. 합계가 같으면 아주 작은 우연을 빼고는 항목도 같습니다.',
+  redraw:'난수 새로 뽑기',led3:'여기의 합계는 1,000,003으로 나눈 나머지입니다. 설계에서는 이 방법을 로그 미분 조회(LogUp)라고 부릅니다. 실제 난수는 약 32바이트입니다.',
+  h_fold:'폴딩은 많은 단계 검사를 몇 개로 줄입니다',
+  fold1:'모든 단계의 규칙을 하나씩 검사하면 느립니다. 폴딩은 두 검사를 확정한 다음 난수를 뽑아 하나로 섞습니다. 둘 중 하나라도 거짓이었다면 섞은 것도 거의 틀림없이 거짓이 됩니다.',
+  mix:'작은 검사 두 개를 직접 섞어 보기',mix1:'먼저 두 주장을 봉인합니다. 그런 다음 난수 <code>r</code>을 뽑습니다.',both:'둘 다 참',second:'두 번째가 거짓',rlabel:'난수 r =',drawr:'r 무작위로 뽑기',all96:'나올 수 있는 96가지 수',
+  kinds1:'단계 종류마다 규칙과 누적 검사가 따로 있습니다. 이 프로젝트의 데모 증명기 0.9.0도 이 페이지의 세 프로그램을 똑같이 나눕니다.',
+  h_lim:'통과한 기록이 알려 주는 것과 알려 주지 않는 것',tells:'알려 주는 것',hides:'알려 주지 않는 것',
+  t1:'머신이 어떤 시작 상태에서 규칙에 맞는 단계만 밟아 마지막 레지스터 값에 정말 이를 수 있다는 것.',t2:'모든 단계가 바로 앞 단계가 끝난 곳에서 시작한다는 것.',t3:'산술 연산, 읽기와 저장, 주소 조회가 맞다는 것.',
+  n1:'어떤 프로그램을 실행했는지.',runother:'다른 프로그램 실행하기',n2:'시작할 때 레지스터와 메모리에 무엇이 있었는지.',n3:'실제 프로세서에 관한 것. 지금의 도구는 작은 머신을 직접 흉내 내며, 실제 칩에 들어 있는 하드웨어 가상화를 쓰지 않습니다.',
+  h_simp:'이 페이지가 단순하게 바꾼 것',
+  s1:'<b>봉인:</b> 실제 도구는 각 단계를 암호학적 커밋먼트로 잠급니다. 이 페이지는 누구나 위조할 수 있는 짧은 체크섬을 씁니다.',
+  s2:'<b>숫자:</b> 읽기 쉽도록 97과 1,000,003으로 나눈 나머지로 계산합니다. 이 크기에서는 거짓말쟁이가 가끔 운 좋게 통과합니다.',
+  s3:'<b>공개 범위:</b> 모든 값이 보입니다. 실제 도구에서 내보낸 기록에도 실행에 쓰인 메모리 값과 마지막 레지스터 값이 보입니다.',
+  s4:'<b>머신:</b> 레지스터는 8개이고, 도구의 명령 12개 중 7개만 씁니다. 주소, 페이지 번호, 하이퍼바이저의 답은 지어낸 것입니다.',
+  s5:'<b>순서:</b> 페이지 워크는 첫 메모리 접근 바로 앞에 그렸습니다. 실제 도구는 다른 곳에 기록할 수도 있습니다.',
+  s6:'<b>크기:</b> 폴딩은 마지막 검사를 짧게 만들지만, 지금의 도구에서는 증명의 크기와 검사 시간이 여전히 단계 수에 따라 늘어납니다.',
+  end:`${nb('zk-HyperKVM')}은 연구의 이름이고, ${nb('zk-HyperVM')}은 그 연구로 만든 도구입니다. 실제 증명기는 ${HOME}에서 실행해 볼 수 있습니다.`}
+}};
+const tx=(k,...a)=>{const v=k.split('.').reduce((o,p)=>o[p],TEXT[S.lang]);return typeof v==='function'?v(...a):v};
+const why=w=>w[0]==='rule'?tx('why.rule',w[1],tx('found.'+w[2][0],...w[2].slice(1))):tx('why.'+w[0],...w.slice(1));
+let S={lang:'en',prog:'all',lie:'none',at:0,r:20,fl:true,beta:271828,gamma:618033}, run, res, timer=null;
+const rnd=()=>2+Math.floor(Math.random()*(P-3));
+const COMBO=/^#(mem|ask|all)-([a-z0-9]+?)(-ko)?$/;
+const combo=(p,l)=>!!PROGS[p]&&(l==='none'||PROGS[p].lies.includes(l));
+function remember(){try{history.replaceState(null,'',`#${S.prog}-${S.lie}${S.lang==='ko'?'-ko':''}`)}catch{}}
+function language(){
+ document.documentElement.lang=S.lang;document.title=tx('tab');
+ for(const e of document.querySelectorAll('[data-t]'))e.innerHTML=tx('page.'+e.dataset.t);
+ for(const l of['en','ko'])$(l).setAttribute('aria-pressed',l===S.lang);
+ $('tape').setAttribute('aria-label',tx('tapeLabel'));$('fh').parentElement.setAttribute('aria-label',tx('claimLabel'));
+ if(!timer)$('play').textContent=tx('play');
+ if(run)draw();drawFold();drawReal();
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent=tx('play')}
+function compute(jump){run=makeRun(S.prog,S.lie);res=verify(run,S.beta,S.gamma);if(jump)S.at=res.ok?(S.lie==='other'?run.steps.findIndex(s=>s.label==='set'&&s.data.d===3):0):[...res.bad][0]??0;S.at=Math.min(Math.max(S.at,0),run.steps.length-1);if(jump)remember();draw()}
+function draw(){
+ $('progs').innerHTML=Object.entries(PROGS).map(([k])=>`<button id="p-${k}" data-p="${k}" aria-pressed="${k===S.prog}">${tx('prog.'+k)}</button>`).join('');
+ $('lies').innerHTML=['none',...PROGS[S.prog].lies].map(k=>`<button id="l-${k}" data-l="${k}" aria-pressed="${k===S.lie}">${tx('lie.'+k)[0]}</button>`).join('');
+ const v=$('verdict');v.className=res.ok?'':'no';
+ const msg=(S.lie==='none'?'':tx('lie.'+S.lie)[1]+' ')+(res.ok?tx(S.lie==='other'?'okOther':'ok'):why(res[res.first].why)), big=tx(res.ok?'accepted':'rejected');
+ v.innerHTML=`<strong class="big">${big}</strong><p>${esc(msg)}</p><ul id="checks">${CHECKS.map(k=>`<li><span>${tx('check.'+k)}</span><b>${tx(res[k].ok?'pass':'fail')}</b></li>`).join('')}</ul>`;
+ if($('say').textContent!==big+'. '+msg)$('say').textContent=big+'. '+msg;
+ $('tape').innerHTML=run.steps.map((s,i)=>`<button id="s-${i}" data-s="${i}" class="${HOSTSIDE.has(s.kind)?'host':''} ${res.bad.has(i)?'bad':''}" style="grid-column:${i+1}" aria-label="${esc(tx('stepLabel',i+1,title(s),res.bad.has(i)))}" ${i===S.at?'aria-current="step"':''}><i>${i+1}</i>${tx('label.'+s.label,s.data)}</button>`).join('');
+ drawStep();drawLedgers();drawKinds();drawReal();
+}
+const title=s=>tx('title.'+s.label,s.title);
+function drawStep(){
+ const s=run.steps[S.at], r=rule(s), list=[];
+ s.post.r.forEach((v,i)=>{const was=s.pre.r[i];const f=i===7?hex:x=>x;list.push(`<span class="num ${was!==v?'ch':''}">r${i} ${was!==v?f(was)+' → ':''}${f(v)}</span>`)});
+ list.push(`<span class="num ${s.pre.cr3!==s.post.cr3?'ch':''}">${tx('ptable')} ${s.pre.cr3!==s.post.cr3?s.pre.cr3+' → ':''}${s.post.cr3}</span>`,`<span class="num ${s.pre.line!==s.post.line?'ch':''}">${tx('line')} ${s.pre.line!==s.post.line?s.pre.line+' → ':''}${s.post.line}</span>`);
+ const notes=CHECKS.filter(k=>!res[k].ok&&res[k].at===S.at).map(k=>`<p style="margin-top:8px"><b>${tx('caught')}</b> ${esc(why(res[k].why))}</p>`).join('');
+ $('detail').innerHTML=`<div><p class="lane">${tx('stepOf',S.at+1,run.steps.length,tx('kind.'+s.kind))}</p><h3 style="font-size:24px;margin-top:2px">${esc(title(s))}</h3><div class="regs">${list.join('')}</div></div><div><h3>${tx('ruleHead')}</h3><p style="margin-top:6px">${esc(tx('rule.'+r.text[0],...r.text.slice(1)))}</p>${notes?`<div class="rule">${notes}</div>`:`<p class="rule">${tx('noCause')}</p>`}</div>`;
+ for(const b of $('tape').children)b.toggleAttribute('aria-current',false);
+ const cur=$('s-'+S.at);cur.setAttribute('aria-current','step');const t=$('tape'),x=cur.offsetLeft-t.offsetLeft;
+ if(x<t.scrollLeft||x+cur.offsetWidth>t.scrollLeft+t.clientWidth)t.scrollLeft=x-t.clientWidth/2+cur.offsetWidth/2;
+}
+function drawLedgers(){
+ $('hops').innerHTML=[...TABLES,DATA].map((g,i)=>`<li><small>${i<4?tx('level',4-i):tx('dataPage')}</small><b>${tx('pageN',g)}</b><small>${tx('isHost',HOSTMAP[g])}</small></li>`).join('');
+ $('ledgers').innerHTML=res.ledger.list.map(l=>{const rows=(e,t)=>e.length?e.map((x,i)=>`<li class="num">${tx('entry.'+l.id,x,hex)}${t&&t[i]!==1?tx('times',t[i]):''}</li>`).join(''):`<li>${tx('nothing')}</li>`;
+  return`<div class="led"><div><h3>${tx('led.'+l.id)[0]}</h3><p class="small" style="margin:4px 0 8px">${tx('led.'+l.id)[1]}</p><span class="flag ${l.ok?'':'no'}">${l.need.length?tx(l.ok?'balanced':'unbalanced'):tx('empty')}</span></div><div><h4>${tx('asked')}</h4><p class="tot">${l.a.toLocaleString('en-US')}</p><ul>${rows(l.need)}</ul></div><div><h4>${tx('supplied')}</h4><p class="tot">${l.c.toLocaleString('en-US')}</p><ul>${rows(l.give,l.times)}</ul></div></div>`}).join('');
+}
+function drawKinds(){const n=KINDS.map(k=>run.steps.filter(s=>s.kind===k).length), used=n.filter(Boolean).length;
+ $('kt').textContent=tx('inRun',run.steps.length,used);
+ $('kinds').innerHTML=KINDS.map((k,i)=>`<li><span>${tx('kind.'+k)}</span><span class="bar">${'<i></i>'.repeat(n[i])}<span class="num">${n[i]}</span></span></li>`).join('')}
+function drawFold(){const f=foldTest(S.fl,S.r);
+ $('fh').setAttribute('aria-pressed',!S.fl);$('fl').setAttribute('aria-pressed',S.fl);$('r').value=S.r;$('rv').textContent=S.r;
+ $('claims').innerHTML=`6 × 7 = 42<br>9 × 5 = ${S.fl?46:45}`;
+ const o=$('foldout');o.className=f.ok?'':'no';
+ o.innerHTML=`<p class="num">(6 + ${S.r}·9) × (7 + ${S.r}·5)${tx('leaves',f.left)}<br>${tx('claimed',f.right)}</p><p style="margin-top:8px;font-weight:700">${tx(f.ok?(S.fl?'mixLucky':'mixOk'):'mixBad')}</p>`;
+ let pass=0;$('strip').innerHTML=Array.from({length:96},(_,i)=>{const k=foldTest(S.fl,i+1).ok;pass+=k;return`<i class="${k?'':'x'} ${i+1===S.r?'at':''}"></i>`}).join('');
+ $('stripnote').textContent=S.fl?tx('strip',96-pass,LUCKY):tx('stripOk');
+}
+const on=(id,f)=>$(id).addEventListener('click',f);
+$('progs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;stop();S.prog=b.dataset.p;if(!PROGS[S.prog].lies.includes(S.lie))S.lie='none';compute(true);$('p-'+S.prog).focus()});
+$('lies').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;stop();S.lie=b.dataset.l;compute(true);$('l-'+S.lie).focus()});
+$('tape').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;stop();S.at=+b.dataset.s;drawStep()});
+$('tape').addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();stop();go(d);$('s-'+S.at).focus()});
+function go(d){S.at=Math.min(Math.max(S.at+d,0),run.steps.length-1);drawStep()}
+on('prev',()=>{stop();go(-1)});on('next',()=>{stop();go(1)});
+on('play',()=>{if(timer)return stop();if(S.at===run.steps.length-1)S.at=-1;$('play').textContent=tx('pause');go(1);timer=setInterval(()=>{if(S.at>=run.steps.length-1)return stop();go(1)},1100)});
+on('redraw',()=>{S.beta=rnd();S.gamma=rnd();res=verify(run,S.beta,S.gamma);drawLedgers()});
+on('fh',()=>{S.fl=false;drawFold()});on('fl',()=>{S.fl=true;drawFold()});
+$('r').addEventListener('input',e=>{S.r=+e.target.value;drawFold()});
+on('draw',()=>{S.r=1+Math.floor(Math.random()*96);drawFold()});
+on('tryother',()=>{stop();S.lie='other';compute(true);$('bench').scrollIntoView();$('l-other').focus({preventScroll:true})});
+for(const l of['en','ko'])on(l,()=>{S.lang=l;language();remember()});
+/* ---------- the real prover, where its files sit next to this page ---------- */
+const ENGINE=document.querySelector('meta[name=engine]')?.content;
+const SOURCE={imm:c=>`movimm r${c.d}, ${c.v}`,add:c=>`add r${c.d}, r${c.a}, r${c.b}`,sub:c=>`sub r${c.d}, r${c.a}, r${c.b}`,store:c=>`store r${c.s}, [r7+0]`,load:c=>`load r${c.d}, [r7+0]`,cpuid:()=>'cpuid',vmcall:()=>'vmcall',kick:()=>'kick 0'};
+const source=prog=>PROGS[prog].code.map(c=>SOURCE[c.op](c)).join('\n')+'\n';
+// the prover lists its counts in the order of KINDS
+let real=null, worker=null;
+function drawReal(){
+ const o=$('realout');if(!o)return;$('prove').disabled=real?.busy??false;
+ if(!real||real.prog!==S.prog&&!real.busy){o.innerHTML='';return}
+ if(real.busy){o.innerHTML=`<p>${tx('proving')}</p>`;return}
+ if(real.error){o.innerHTML=`<p><b>${tx('realFail')}</b> <span class="num">${esc(real.error)}</span></p>`;return}
+ const toy=makeRun(real.prog,'none').steps, mine=KINDS.map(k=>toy.filter(s=>s.kind===k).length), got=real.ok.circuit_fold_counts;
+ o.innerHTML=`<p><b>${tx(real.ok.verified?'realOk':'realNo',real.ok.folded_steps,real.seconds)}</b></p><table><tr><th>${tx('col0')}</th><th>${tx('col1')}</th><th>${tx('col2')}</th></tr>${KINDS.map((k,i)=>`<tr><td>${tx('kind.'+k)}</td><td>${mine[i]}</td><td>${got[i]}</td></tr>`).join('')}</table>`;
+}
+function prove(){
+ if(real?.busy)return;const prog=S.prog, began=performance.now();real={prog,busy:true};drawReal();
+ const done=r=>{real={prog,...r,seconds:((performance.now()-began)/1000).toFixed(1)};drawReal()};
+ try{worker??=new Worker(ENGINE)}catch(e){worker=null;return done({error:e.message})}
+ worker.onmessage=({data})=>{if('result'in data)done(data.result.error?{error:data.result.error}:{ok:data.result.ok})};
+ worker.onerror=e=>{e.preventDefault?.();worker=null;done({error:e.message||tx('noEngine')})};
+ worker.postMessage({kind:'prove',source:source(prog),iterations:1});
+}
+if(ENGINE){$('real').hidden=false;on('prove',prove)}
+function start(d){
+ const h=location.hash.match(COMBO), link=h&&combo(h[1],h[2]);
+ if(link){S.prog=h[1];S.lie=h[2];S.lang=h[3]?'ko':'en'}else if(/^ko\b/i.test(navigator.language))S.lang='ko';
+ if(d&&combo(d.prog,d.lie)&&d.r>=1&&d.r<=96&&TEXT[d.lang])S={...S,...d};
+ compute(link&&S.lie!=='none');language();
+}
+window.addEventListener('hashchange',()=>{const h=location.hash.match(COMBO);if(!h||!combo(h[1],h[2]))return;stop();S.prog=h[1];S.lie=h[2];S.lang=h[3]?'ko':'en';compute(true);language()});
+start();
+window.zkdemo={PROGS,LIES,TEXT,makeRun,verify,foldTest,P,ledgers,rule,source};
+}
+</script>
+</body></html>
