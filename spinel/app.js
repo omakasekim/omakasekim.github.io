@@ -14,7 +14,8 @@ async function init() {
     wasmInstance = instance;
     memoryBuffer = new Uint8Array(wasmInstance.exports.memory.buffer);
 
-    statusEl.textContent = "WASM Live (Shannon SIMD)";
+    const v = wasmInstance.exports.spinel_version();
+    statusEl.textContent = `WASM Live (Spinel v${v >> 16}.${(v >> 8) & 255}.${v & 255})`;
     statusEl.className = "status-pill good";
 
     loadSample("mixed");
@@ -107,7 +108,7 @@ function renderSections(ex, inOffset, inLen, recOffset, secOffset, cap) {
   const str = (ptr, len) => dec.decode(mem.subarray(ptr, ptr + len));
   for (let i = 0; i < Math.min(total, cap); i++) {
     const v = new DataView(ex.memory.buffer, secOffset + i * 64, 64);
-    const off = Number(v.getBigUint64(0, true));
+    const off = v.getBigUint64(0, true);
     const size = Number(v.getBigUint64(8, true));
     const ent = v.getFloat64(32, true);
     const name = str(v.getUint32(40, true), v.getUint32(44, true));
@@ -118,6 +119,7 @@ function renderSections(ex, inOffset, inLen, recOffset, secOffset, cap) {
     if (flags & 2) tags.push("write");
     if (flags & 4) tags.push("packed");
     if (flags & 8) tags.push("no file data");
+    if (flags & 16) tags.push("cut off");
     const tr = document.createElement("tr");
     for (const cell of [seg ? seg + "," + name : name, "0x" + off.toString(16), size.toLocaleString(), (flags & 64) ? "-" : ent.toFixed(3), tags.join(" ")]) {
       const td = document.createElement("td");

@@ -1,4 +1,6 @@
 const COMMA_AMOUNT = /(?<![\d,.])[(△▲-]?\(?-?\d{1,3}(?:,\d{3})+\)?(?![\d,])/g;
+const BARE_AMOUNT = /^[(△▲-]?\(?\d+\)?$/;
+const NIL = /^[-–—]$/;
 /**
  * Applies a replacement whose every match ends with `>`. No match can end after the last `>`, so the
  * text after it is left alone. That keeps the result identical while stopping the regex engine from
@@ -27,8 +29,10 @@ function normalizeFigures(text) {
         .replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xfee0))
         .replace(/（/g, '(').replace(/）/g, ')').replace(/，/g, ',')
         .replace(/[−﹣－]/g, '-')
-        .replace(/(^|[\s(])[–—](?=\d)/g, '$1-')
+        .replace(/(^|[\s(])[\u2010-\u2015](?=[\d)])/g, '$1-')
         .replace(/[▽▼]/g, '▲')
+        .replace(/[▵▴▿▾⊿∆Δ](?=\)? ?\(?\d)/g, '▲')
+        .replace(/\( ?[-△▲] ?\) ?(?=\(?(?:₩|￦|\\)? ?\d)/g, '-')
         .replace(/(?:₩|￦|\\|\bKRW|\bUS\$|\$) ?(?=[(△▲-]?\d)/g, '')
         .replace(/([(△▲]) (?=-?\d)/g, '$1')
         .replace(/(\d) \)/g, '$1)');
@@ -65,6 +69,8 @@ function splitCells(line) {
     }
     return null;
 }
+/** A line number in a cell of its own, such as "Ⅰ." or "(1)", which is neither a label nor a figure. */
+const ONLY_NUMBERING = /^\(?(?:\d{1,2}|[\u2160-\u217f]+|[IVX]+|[①-⑳])[.)]?$/;
 function rowFromCells(cells, lineNo, noteColumn) {
     const values = [];
     const columns = [];
@@ -74,9 +80,10 @@ function rowFromCells(cells, lineNo, noteColumn) {
             columns.push(index);
     };
     let label = '';
+    const labelAt = cells.findIndex((c) => /[가-힣A-Za-z]{2}/.test(c));
     cells.forEach((raw, index) => {
         const cell = raw.replace(/^- (?=\d)/, '-');
-        if (!cell || index === noteColumn)
+        if (!cell || index === noteColumn || (index < labelAt && ONLY_NUMBERING.test(cell)))
             return;
         const tokens = cell.match(COMMA_AMOUNT);
         if (tokens) {
@@ -84,10 +91,10 @@ function rowFromCells(cells, lineNo, noteColumn) {
                 label = cell.slice(0, cell.search(COMMA_AMOUNT)).trim();
             add(index, ...tokens.map(toNumber));
         }
-        else if (/^[-–—]$/.test(cell)) {
+        else if (NIL.test(cell)) {
             add(index, 0);
         }
-        else if (/^[(△▲-]?\(?\d+\)?$/.test(cell)) {
+        else if (BARE_AMOUNT.test(cell)) {
             // A bare one or two digit number straight after the label is usually a note reference.
             const looksLikeNote = /^\d{1,2}$/.test(cell) && values.length === 0 && index === 1;
             if (!looksLikeNote)
@@ -172,35 +179,72 @@ export function amountTokens(markdown) {
     }
     return out;
 }
-/** Flattens HTML tables, pipe tables and loose text into one label-plus-amounts row per line. */
+/** Cells of a tab-separated line, as a spreadsheet pastes them. Text that only contains tabs is not split. */
+function splitTabs(line) {
+    if (!line.includes('\t'))
+        return null;
+    const cells = line.split('\t').map(clean);
+    const figure = (c) => NIL.test(c) || BARE_AMOUNT.test(c) || c.search(COMMA_AMOUNT) >= 0;
+    return cells.slice(1).some((c) => figure(c) || NOTE_HEADING.test(c)) ? cells : null;
+}
+const NOTE_HEADING = /^(notes?|주\s*석)$/i;
+/** The column under a "notes" heading. Headings can span columns, which shifts the ones after them. */
+function noteColumnOf(line, heading) {
+    const before = [...line.matchAll(/<t[dh](\s[^>]*)?>/gi)].slice(0, heading);
+    return before.reduce((sum, m) => sum + Math.max(1, Number(m[1]?.match(/\bcolspan\s*=\s*["']?(\d{1,2})/i)?.[1] ?? 1)), 0);
+}
+/**
+ * The run of figures that ends a line of loose text. Once an amount with a comma is there, a dash in
+ * the run is nil and a bare three-digit number is a small amount. Left out, they would move the figure
+ * of one year into the column of another. A dash in front of the run may stand for a missing note
+ * instead, so it is left out.
+ */
+function looseAmounts(text) {
+    const words = text.split(' ');
+    let start = words.length;
+    while (start > 0 && (NIL.test(words[start - 1]) || /^[(△▲-]?\d{3}\)?$/.test(words[start - 1]) || words[start - 1].replace(COMMA_AMOUNT, '') === ''))
+        start--;
+    const dash = NIL.test(words[start] ?? '');
+    while (NIL.test(words[start] ?? ''))
+        start++;
+    const run = words.slice(start);
+    // After a dash, a bare number can also be the rest of "- 950", and is not read.
+    const clear = !dash || (run[0] ?? '').search(COMMA_AMOUNT) >= 0;
+    if (clear && start > 0 && run.some((w) => w.search(COMMA_AMOUNT) >= 0) && words.slice(0, start).join(' ').search(COMMA_AMOUNT) < 0) {
+        return { label: words.slice(0, start).join(' '), values: run.map((w) => (NIL.test(w) ? 0 : toNumber(w))) };
+    }
+    const tokens = text.match(COMMA_AMOUNT);
+    return { label: tokens ? text.slice(0, text.search(COMMA_AMOUNT)).trim() : text, values: tokens ? tokens.map(toNumber) : [] };
+}
+/** Flattens HTML tables, pipe tables, tab-separated lines and loose text into one label-plus-amounts row per line. */
 export function toRows(markdown) {
     const rows = [];
     let noteColumn = -1;
+    // `htmlToLines` leaves one blank line between two rows of a table and more where the table ends.
+    let rowJustEnded = false;
     markdown.split('\n').forEach((line, lineNo) => {
-        const cells = splitCells(line);
+        const cells = splitCells(line) ?? splitTabs(line);
+        const html = cells !== null && /<t[dh][\s>]/i.test(line);
+        const betweenRows = rowJustEnded;
+        rowJustEnded = html;
         if (cells && cells.length === 0)
             return;
         if (cells) {
-            const header = cells.findIndex((c) => /^(notes?|주\s*석)$/i.test(c));
+            const header = cells.findIndex((c) => NOTE_HEADING.test(c));
             if (header >= 0) {
-                noteColumn = header;
+                noteColumn = html ? noteColumnOf(line, header) : header;
                 return;
             }
             rows.push(rowFromCells(cells, lineNo, noteColumn));
             return;
         }
-        noteColumn = -1;
         const text = clean(line);
+        if (!text && betweenRows)
+            return;
+        noteColumn = -1;
         if (!text)
             return;
-        const tokens = text.match(COMMA_AMOUNT);
-        rows.push({
-            label: tokens ? text.slice(0, text.search(COMMA_AMOUNT)).trim() : text,
-            values: tokens ? tokens.map(toNumber) : [],
-            cells: [text],
-            lineNo,
-            columns: [],
-        });
+        rows.push({ ...looseAmounts(text), cells: [text], lineNo, columns: [] });
     });
     return rows;
 }
@@ -210,7 +254,7 @@ function normalizeLabel(label) {
     if (label.length > MAX_LABEL)
         return '';
     const stripped = label
-        .replace(/^[\s\dⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩIVX]+[.)]\s*/, '')
+        .replace(/^(?:\(?[\s\d\u2160-\u217fIVX]+[.)]|[\u2160-\u217f]+|[①-⑳]|\(?[가-하][.)])\s*/, '')
         .replace(/^[ㆍ·\s]+/, '')
         .replace(/\(\s*주\s*석?\s*[\d,\s]*\)/g, '')
         .replace(/\s*[\d,]+$/, '')
@@ -220,24 +264,24 @@ function normalizeLabel(label) {
 const LABELS = {
     totalAssets: [/^total assets$/i, /^자산(총계|합계)$/],
     totalLiabilities: [/^total liabilities$/i, /^부채(총계|합계)$/],
-    totalEquity: [/^total (shareholders'? )?equity$/i, /^자본(총계|합계)$/],
+    totalEquity: [/^total ((share|stock)holders['’]? )?equity$/i, /^자본(총계|합계)$/],
     cash: [/^cash and cash equivalents$/i, /^현금및현금성자산$/],
     tradeReceivables: [/^trade receivables$/i, /^trade and other( current)? receivables$/i, /^(유동)?(단기)?매출채권(?!.*(증감|증가|감소|변동|회수|손상|처분))/],
     inventories: [/^inventories$/i, /^(유동)?재고자산$/],
     ppe: [/^property, plant and equipment$/i, /^유형자산$/],
     intangibles: [/^intangible assets$/i, /^(영업권이외의)?무형자산(및영업권)?$/],
     retainedEarnings: [/^(retained earnings|accumulated deficit)/i, /^(이익잉여금|결손금|미처리결손금)/],
-    revenue: [/^(revenue|sales)$/i, /^매출액$/, /^영업수익$/, /^수익\(매출액\)$/, /^매출$/],
+    revenue: [/^(revenue|sales)$/i, /^매출액$/, /^영업수익$/, /^(수익|영업수익)\(매출액\)$/, /^매출액\((영업)?수익\)$/, /^매출$/],
     costOfSales: [/^cost of (sales|revenue)$/i, /^매출원가$/],
-    grossProfit: [/^gross profit/i, /^매출총이익/],
+    grossProfit: [/^gross (profit|loss)/i, /^매출총(이익|손실)/],
     sga: [/^selling(,)? (general )?and administrative expenses$/i, /^판매(비)?(와|및)?(일반)?관리비$/],
-    operatingIncome: [/^operating (profit|income|loss)/i, /^영업이익/, /^영업손실/],
-    netIncome: [/^(profit|net (profit|income)|loss) for the (year|period)/i, /^(연결)?(당기|분기|반기)순(이익|손실)/],
+    operatingIncome: [/^operating (profit|income|loss)/i, /^(연결)?영업(이익|손실|손익)/],
+    netIncome: [/^((profit|net (profit|income))( ?\(loss\))?|loss) for the (year|period)/i, /^(연결)?(당기|분기|반기)순(이익|손실|손익)(?!.*(귀속|조정|가감))/],
     cfo: [/^net cash .*operating activities$/i, /^영업활동(으로인한|으로부터의)?(순)?(현금흐름|현금유입|현금유출)/],
     cfi: [/^net cash .*investing activities$/i, /^투자활동(으로인한|으로부터의)?(순)?(현금흐름|현금유입|현금유출)/],
     cff: [/^net cash .*financing activities$/i, /^재무활동(으로인한|으로부터의)?(순)?(현금흐름|현금유입|현금유출)/],
     capex: [/^(acquisition|purchase)s? of property, plant and equipment$/i, /^유형자산의(취득|증가)$/],
-    fxEffect: [/^effects? of (foreign )?exchange rate changes/i, /^(?!.*(반영전|순증|순감)).*환율변동(효과|으로인한|에따른)/, /^(?!.*(반영전|순증|순감)).*(외화.*현금.*(환산|변동)|현금.*외화환산)/],
+    fxEffect: [/^effects? of (foreign )?exchange rate (changes|fluctuations)/i, /^(?!.*(반영전|순증|순감)).*환율변동(효과|으로인한|에따른)/, /^(?!.*(반영전|순증|순감)).*(외화.*현금.*(환산|변동)|현금.*외화환산)/],
 };
 /** A balance sheet line outside both current and non-current, so subtotals exclude it. */
 export const HELD_FOR_SALE = /^(매각예정|처분(자산)?집단)|held.for.sale/i;
@@ -253,6 +297,20 @@ export function isNegativeLabel(label) {
     if (/이익|유입|profit|income|earnings|provided|\bcash (flows? )?from\b/i.test(label))
         return false;
     return /손실|결손금|유출|\bloss\b|\bdeficit\b|\bused in\b/i.test(label);
+}
+/** Lines that filers name after a loss, a deficit or an outflow when that is what they report. */
+export const SIGNED_LINES = ['grossProfit', 'operatingIncome', 'netIncome', 'retainedEarnings', 'cfo', 'cfi', 'cff'];
+/**
+ * Gives the figures of a line named only as a loss, a deficit or an outflow their sign. Filers print
+ * those as plain sizes, or keep the signs and name the line after the current year alone, so that a
+ * loss in brackets stands next to last year's profit without them. A bracket on the current figure
+ * shows which of the two it is.
+ */
+export function signByLabel(label, current, prior) {
+    if (!isNegativeLabel(label) || (current || prior || 0) <= 0)
+        return [current, prior];
+    const flip = (v) => (v ? -v : v);
+    return [flip(current), flip(prior)];
 }
 export function matchLine(label, line) {
     const normalized = normalizeLabel(label);
@@ -468,10 +526,14 @@ export function extractStatement(markdown, options = {}) {
     const unitOf = (row) => options.unit ?? unitAbove(row) ?? unit;
     /** Adds held-for-sale and the two subtotals of a balance sheet side, found by their arithmetic. */
     const subtotals = (section, total, held, first, second) => {
+        const [now, before] = yearValues(rows, total);
+        // A total with a year missing would match subtotals of the wrong years.
+        if (now === undefined || before === undefined)
+            return;
         const { row, values } = heldForSale(section);
         if (row && (values[0] || values[1]))
             pending.push([held, values[0], values[1], row]);
-        const pair = findSubtotalPair(section, total.values) ?? findSubtotalPair(section, [total.values[0] - (values[0] ?? 0), total.values[1] - (values[1] ?? 0)]);
+        const pair = findSubtotalPair(section, [now, before]) ?? findSubtotalPair(section, [now - (values[0] ?? 0), before - (values[1] ?? 0)]);
         if (!pair)
             return;
         // Current items usually come first. Some filers print non-current first, and say so on both rows.
@@ -499,13 +561,12 @@ export function extractStatement(markdown, options = {}) {
             prior[line] = b * scale;
     }
     // A line labelled only as a loss, a deficit or an outflow can be printed as a positive figure.
-    for (const line of ['operatingIncome', 'netIncome', 'retainedEarnings', 'cfo', 'cfi', 'cff']) {
-        if (!isNegativeLabel(found.get(line)?.label ?? ''))
-            continue;
-        if (current[line] !== undefined)
-            current[line] = -Math.abs(current[line]);
-        if (prior[line] !== undefined)
-            prior[line] = -Math.abs(prior[line]);
+    for (const line of SIGNED_LINES) {
+        const [a, b] = signByLabel(found.get(line)?.label ?? '', current[line], prior[line]);
+        if (a !== undefined)
+            current[line] = a;
+        if (b !== undefined)
+            prior[line] = b;
     }
     // Filers print costs and investment with either sign, so they are stored as sizes.
     for (const line of ['capex', 'costOfSales', 'sga']) {
