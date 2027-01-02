@@ -108,4 +108,4 @@ $('file').onchange = async (ev) => {
 };
 
 busy(false);
-show('Ready. The kernel is ' + '300 KB of WebAssembly; nothing leaves this page.');
+show('Ready. The kernel is ' + '480 KB of WebAssembly; nothing leaves this page.');

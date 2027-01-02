@@ -71,7 +71,7 @@ td.win { color: var(--ok); }
   </div>
 
   <h2>Try the real kernel</h2>
-  <p>The same kernel and parser, compiled to WebAssembly, run below on Lean's <code>Init.Prelude</code> export (1,840 declarations; 570 KB download). Checking runs in a background worker on one thread. <strong>Tamper</strong> gives one theorem another theorem's proof; the kernel must refuse it.</p>
+  <p>The kernel and parser of version 0.5.1, compiled to WebAssembly, run below on Lean's <code>Init.Prelude</code> export (1,840 declarations; 570 KB download). Checking runs in a background worker on one thread. <strong>Tamper</strong> gives one theorem another theorem's proof; the kernel must refuse it.</p>
   <div class="panel">
     <div class="row">
       <button id="run" class="primary" disabled>Check Init.Prelude</button>
@@ -90,6 +90,17 @@ td.win { color: var(--ok); }
     <tbody>
       <tr><td>Init</td><td>58,546</td><td>28.7 s &middot; 547 MB</td><td class="win">7.8 s &middot; 478 MB</td><td class="win">25.1 s &middot; 404 MB</td></tr>
       <tr><td>Std</td><td>96,626</td><td>44.2 s &middot; 928 MB</td><td class="win">11.9 s &middot; 696 MB</td><td>44.9 s &middot; 567 MB</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Version 0.5.1 with Lean v4.37.1 on a 4-core Linux machine (Intel Xeon, 2.8 GHz; a virtual machine whose speed varies, hence the ranges), in parallel. Each library includes the ones above it.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Library</th><th>Declarations</th><th>leanchecker</th><th>Rigor 0.5.1</th></tr></thead>
+    <tbody>
+      <tr><td>Init</td><td>61,002</td><td>56&ndash;58 s &middot; 626 MB</td><td class="win">13&ndash;20 s &middot; 382 MB</td></tr>
+      <tr><td>Std</td><td>100,375</td><td>90&ndash;98 s &middot; 961 MB</td><td class="win">19&ndash;27 s &middot; 512 MB</td></tr>
+      <tr><td>Lean</td><td>175,734</td><td>122&ndash;128 s &middot; 1,708 MB</td><td class="win">28&ndash;40 s &middot; 798 MB</td></tr>
     </tbody>
   </table>
   </div>
