@@ -65,8 +65,11 @@ function analyzeBuffer(u8arr) {
   }
 
   // 4. Sliding Window Entropy Calculation
-  const winSize = Math.max(16, Math.floor(inLen / 50));
-  const step = Math.max(4, Math.floor(winSize / 4));
+  // A window of n bytes holds at most log2(n) bits per byte, and random bytes
+  // need a few hundred to pass the 7.2 line. So a window never has fewer than
+  // 512 bytes, or the whole file if that is smaller.
+  const winSize = Math.max(1, Math.min(inLen, Math.max(512, Math.floor(inLen / 50))));
+  const step = Math.max(1, Math.min(Math.floor(winSize / 4), Math.floor((inLen - winSize) / 196)));
   const outOffset = (inOffset + inLen + 64 + 7) & ~7;
 
   const count = wasmInstance.exports.spinel_sliding_window(
@@ -164,7 +167,9 @@ function drawGraph(points) {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  if (points.length < 2) return;
+  if (points.length === 0) return;
+  // One window covers the whole file: draw its value as a level line.
+  if (points.length === 1) points = [points[0], points[0]];
 
   // Draw entropy plot
   ctx.strokeStyle = "#58a6ff";
